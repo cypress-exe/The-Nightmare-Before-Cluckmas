@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { CHARACTERS } from './characters';
 
 // Class to preload all the assets
 // Remember you can load this assets in another scene if you need it
@@ -13,6 +14,19 @@ export class Preloader extends Phaser.Scene {
 
         // Scenes
         this.load.image("outside-house", "scenes/outside-house/outside-house.png");
+        this.load.image("inside-house", "scenes/inside-house/inside-house.png");
+
+        // Characters: load each parts.json, then every part image it lists (as "<character>-<part>")
+        for (const key of Object.keys(CHARACTERS)) {
+            this.load.json(`${key}-parts`, `characters/${key}/parts.json`);
+        }
+        this.load.on(Phaser.Loader.Events.FILE_COMPLETE, (key, type, data) => {
+            if (type !== "json" || !key.endsWith("-parts")) return;
+            const character = key.slice(0, -"-parts".length);
+            for (const part of data.parts) {
+                this.load.image(`${character}-${part.name}`, `characters/${character}/${part.file}`);
+            }
+        });
 
         // Music
         this.load.audio("credits-music", "sounds/music/roll_credits.mp3");

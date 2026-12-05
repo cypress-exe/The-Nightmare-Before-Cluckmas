@@ -1,6 +1,7 @@
 import { Scene } from "phaser";
 import { COLORS, HEX, textStyle, titleStyle } from "../fonts";
 import { VIEW_WIDTH, VIEW_HEIGHT, setupCamera } from "../view";
+import { addSnow } from "../systems/snow";
 
 // Placeholder credits: replace the lorem ipsum with real names/roles.
 const CREDITS = [
@@ -37,7 +38,7 @@ export class CreditsScene extends Scene {
 
         // Dark backdrop
         this.cameras.main.setBackgroundColor(HEX.ink);
-        this.createSnow();
+        addSnow(this);
 
         // Build the credits as one tall column inside a container, then scroll the container.
         this.credits = this.add.container(width / 2, 0);
@@ -98,31 +99,6 @@ export class CreditsScene extends Scene {
         this.time.delayedCall(1000, () => {
             this.tweens.add({ targets: restart_msg, alpha: 1, duration: 600 });
             this.input.once("pointerdown", () => this.restart());
-        });
-    }
-
-    createSnow() {
-        const width = VIEW_WIDTH, height = VIEW_HEIGHT;
-
-        // Make a tiny round "snowflake" texture once
-        if (!this.textures.exists("snowflake")) {
-            const g = this.make.graphics({}, false);
-            g.fillStyle(0xffffff, 1);
-            g.fillCircle(2, 2, 2);
-            g.generateTexture("snowflake", 4, 4);
-            g.destroy();
-        }
-
-        // Slow, faint snowfall behind the credits
-        this.add.particles(0, -8, "snowflake", {
-            x: { min: 0, max: width },
-            speedY: { min: 14, max: 34 },
-            speedX: { min: -8, max: 8 },
-            scale: { min: 0.5, max: 1 },
-            alpha: { min: 0.12, max: 0.4 },
-            lifespan: (height + 16) / 14 * 1000,
-            frequency: 160,
-            advance: 30000, // start with snow already on screen
         });
     }
 
