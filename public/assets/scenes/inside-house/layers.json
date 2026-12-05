@@ -1,0 +1,39 @@
+{
+    "name": "inside-house",
+    "size": [
+        1169,
+        764
+    ],
+    "layers": [
+        {
+            "name": "room",
+            "file": "layers/room.png",
+            "bbox": [
+                0,
+                0,
+                1169,
+                764
+            ]
+        },
+        {
+            "name": "decor",
+            "file": "layers/decor.png",
+            "bbox": [
+                227,
+                188,
+                1028,
+                626
+            ]
+        },
+        {
+            "name": "urn",
+            "file": "layers/urn.png",
+            "bbox": [
+                265,
+                339,
+                386,
+                412
+            ]
+        }
+    ]
+}

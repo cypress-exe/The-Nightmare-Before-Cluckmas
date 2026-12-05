@@ -7,10 +7,10 @@
 # an overlay item ('iovl'). Common tools (libheif, ImageMagick) often can't read these, so this
 # script decodes them itself.
 #
-# For each character it writes, to public/assets/characters/<name>/:
-#   <name>.png        the whole character, trimmed to the drawing
-#   parts/<part>.png  each layer as a named body part, all the same size as <name>.png,
-#                     so stacking them at the same position rebuilds the character
+# For each character, item and portal it writes, to public/assets/<category>/<name>/:
+#   <name>.png        the whole thing, trimmed to the drawing
+#   parts/<part>.png  each layer as a named part, all the same size as <name>.png,
+#                     so stacking them at the same position rebuilds it (skipped if only one layer)
 #   parts.json        part names in draw order (back to front) + each part's bounding box
 # For each scene it writes, to public/assets/scenes/<name>/:
 #   <name>.png        the whole scene
@@ -27,15 +27,18 @@ import sys
 import zlib
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "art-source"
 OUT = ROOT / "public" / "assets"
 
 # Layer names in the order they're stacked in the .paint file (bottom first).
-# None = skip that layer (e.g. empty). A dict splits one layer into two parts along an empty gap,
-# at a canvas coordinate: "y" = top/bottom, "x" = left/right.
+#   None                                   skip that layer (e.g. empty)
+#   {"split": "y", "at": N, "parts": [a, b]}  split one layer into two parts along an empty gap at
+#                                          canvas coordinate N ("y" = top/bottom, "x" = left/right)
+#   {"name": n, "remove_white_bg": True}   the layer was drawn on solid white: make the white that
+#                                          touches the canvas edge transparent (white inside is kept)
 CHARACTERS = {
     "Dad": ["leg-back", "wattle", "body", "feathers", "leg-front",
             {"split": "y", "at": 330, "parts": ["eye", "wing"]}, "hat"],
@@ -48,9 +51,21 @@ CHARACTERS = {
     "Papa": ["body", "face"],
     "Drone": ["body", "face"],
 }
+ITEMS = {
+    "Jetpack": ["back-plate", "tanks"],
+    "Activated_Jetpack": [{"name": "jetpack", "remove_white_bg": True}, "flames"],
+}
+PORTALS = {
+    "Blue_Portal": ["portal"],
+    "Green_Portal": ["portal"],
+    "Sky_Portal": [{"name": "portal", "remove_white_bg": True}],
+}
 SCENES = {
     "Outside_House": ["sky", "ground-tree", "buildings", "buildings-small", "presents", "tree-lights"],
+    "Inside_House": ["room", "decor", "urn"],
 }
+# art-source/<folder> -> name list, exported to public/assets/<folder in lowercase>/
+OBJECTS = {"Characters": CHARACTERS, "Items": ITEMS, "Portals": PORTALS}
 TRIM_PADDING = 2  # transparent pixels kept around trimmed characters
 
 
@@ -228,6 +243,9 @@ def expand_parts(spec, layers, source):
         if isinstance(entry, str):
             parts.append((entry, img))
             continue
+        if "name" in entry:
+            parts.append((entry["name"], remove_white_background(img) if entry.get("remove_white_bg") else img))
+            continue
         w, h = img.size
         at = entry["at"]
         first, second = Image.new("RGBA", img.size), Image.new("RGBA", img.size)
@@ -238,13 +256,44 @@ def expand_parts(spec, layers, source):
     return parts
 
 
+def remove_white_background(img, tolerance=60, fringe=2):
+    """Makes the white background (white connected to the canvas edge) transparent, then un-blends
+    white out of the drawing's anti-aliased edge so it doesn't get a white halo."""
+    img = img.copy()
+    w, h = img.size
+    original_alpha = img.getchannel("A")
+    px = img.load()
+    border = [(x, 0) for x in range(w)] + [(x, h - 1) for x in range(w)] + \
+             [(0, y) for y in range(h)] + [(w - 1, y) for y in range(h)]
+    for xy in border:
+        r, g, b, a = px[xy]
+        if a and min(r, g, b) >= 255 - tolerance // 3:
+            ImageDraw.floodfill(img, xy, (0, 0, 0, 0), thresh=tolerance)
+
+    # Pixels we just cleared, and a thin ring of drawing pixels around them
+    cleared = Image.eval(img.getchannel("A"), lambda a: 255 if a == 0 else 0)
+    cleared = Image.composite(cleared, Image.new("L", img.size, 0), original_alpha)
+    ring = cleared.filter(ImageFilter.MaxFilter(2 * fringe + 1))
+    for i, (in_ring, was_cleared) in enumerate(zip(ring.tobytes(), cleared.tobytes())):
+        if in_ring and not was_cleared:
+            xy = (i % w, i // w)
+            r, g, b, a = px[xy]
+            # "Color to alpha" against white: keep the colour, turn the white mixed into it into transparency
+            amount = max(255 - r, 255 - g, 255 - b) / 255
+            if amount == 0:
+                px[xy] = (0, 0, 0, 0)
+            else:
+                px[xy] = tuple(round(255 - (255 - c) / amount) for c in (r, g, b)) + (round(a * amount),)
+    return img
+
+
 def write_json(path, data):
     text = json.dumps(data, indent=4)
     path.write_bytes(text.replace("\n", "\r\n").encode())  # repo uses CRLF
 
 
-def export_character(name, spec):
-    source = SRC / "Characters" / f"{name}.paint"
+def export_object(category, name, spec):
+    source = SRC / category / f"{name}.paint"
     canvas, layers = full_canvas_layers(source)
     parts = expand_parts(spec, layers, source.name)
 
@@ -255,16 +304,20 @@ def export_character(name, spec):
     frame = (max(0, x0 - TRIM_PADDING), max(0, y0 - TRIM_PADDING),
              min(canvas[0], x1 + TRIM_PADDING), min(canvas[1], y1 + TRIM_PADDING))
 
-    out = OUT / "characters" / slug(name)
-    (out / "parts").mkdir(parents=True, exist_ok=True)
+    out = OUT / category.lower() / slug(name)
+    out.mkdir(parents=True, exist_ok=True)
     whole.crop(frame).save(out / f"{slug(name)}.png", optimize=True)
+    if len(parts) == 1:
+        print(f"{category}/{name}: {frame[2] - frame[0]}x{frame[3] - frame[1]}")
+        return
+    (out / "parts").mkdir(exist_ok=True)
     manifest = {"name": slug(name), "size": [frame[2] - frame[0], frame[3] - frame[1]], "parts": []}
     for part, img in parts:
         cropped = img.crop(frame)
         cropped.save(out / "parts" / f"{part}.png", optimize=True)
         manifest["parts"].append({"name": part, "file": f"parts/{part}.png", "bbox": list(cropped.getbbox() or (0, 0, 0, 0))})
     write_json(out / "parts.json", manifest)
-    print(f"{name}: {manifest['size'][0]}x{manifest['size'][1]}, parts: {', '.join(p for p, _ in parts)}")
+    print(f"{category}/{name}: {manifest['size'][0]}x{manifest['size'][1]}, parts: {', '.join(p for p, _ in parts)}")
 
 
 def export_scene(name, spec):
@@ -281,11 +334,12 @@ def export_scene(name, spec):
         manifest["layers"].append({"name": layer, "file": f"layers/{layer}.png", "bbox": list(img.getbbox() or (0, 0, 0, 0))})
     whole.save(out / f"{slug(name)}.png", optimize=True)
     write_json(out / "layers.json", manifest)
-    print(f"{name}: {canvas[0]}x{canvas[1]}, layers: {', '.join(p for p, _ in parts)}")
+    print(f"Scenes/{name}: {canvas[0]}x{canvas[1]}, layers: {', '.join(p for p, _ in parts)}")
 
 
 if __name__ == "__main__":
-    for name, spec in CHARACTERS.items():
-        export_character(name, spec)
+    for category, objects in OBJECTS.items():
+        for name, spec in objects.items():
+            export_object(category, name, spec)
     for name, spec in SCENES.items():
         export_scene(name, spec)

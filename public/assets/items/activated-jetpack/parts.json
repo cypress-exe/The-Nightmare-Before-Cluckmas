@@ -1,0 +1,29 @@
+{
+    "name": "activated-jetpack",
+    "size": [
+        183,
+        340
+    ],
+    "parts": [
+        {
+            "name": "jetpack",
+            "file": "parts/jetpack.png",
+            "bbox": [
+                2,
+                2,
+                181,
+                226
+            ]
+        },
+        {
+            "name": "flames",
+            "file": "parts/flames.png",
+            "bbox": [
+                19,
+                202,
+                165,
+                338
+            ]
+        }
+    ]
+}

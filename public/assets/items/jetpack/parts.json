@@ -1,0 +1,29 @@
+{
+    "name": "jetpack",
+    "size": [
+        183,
+        228
+    ],
+    "parts": [
+        {
+            "name": "back-plate",
+            "file": "parts/back-plate.png",
+            "bbox": [
+                26,
+                2,
+                155,
+                226
+            ]
+        },
+        {
+            "name": "tanks",
+            "file": "parts/tanks.png",
+            "bbox": [
+                2,
+                24,
+                181,
+                208
+            ]
+        }
+    ]
+}
