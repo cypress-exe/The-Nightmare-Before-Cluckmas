@@ -1,4 +1,4 @@
-import { GameObjects, Physics } from "phaser";
+import { Physics } from "phaser";
 import { Bullet } from "./Bullet";
 
 export class Player extends Physics.Arcade.Image {

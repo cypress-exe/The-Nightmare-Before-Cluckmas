@@ -14,7 +14,6 @@ export const COLORS = {
 export const HEX = {
     ink: 0x07060b,
     blood: 0xc8102e,
-    ember: 0xff6b5a,
 };
 
 // Default body text (Special Elite). Dark outline + shadow keeps it readable on any background.
