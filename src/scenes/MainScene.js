@@ -55,9 +55,10 @@ export class MainScene extends Scene {
         // Overlap player with enemy bullets
         this.physics.add.overlap(this.enemy_blue.bullets, this.player, (player, bullet) => {
             bullet.destroyBullet();
-            this.cameras.main.shake(100, 0.01);
-            // Flash the color white for 300ms
-            this.cameras.main.flash(300, 255, 10, 10, false,);
+            this.cameras.main.shake(100, 0.006);
+            // Briefly tint the player red (a full-screen flash was harsh/flickery)
+            this.player.setTintFill(0xff6b5a);
+            this.time.delayedCall(120, () => this.player.clearTint());
             this.points -= 10;
             this.scene.get("HudScene")
                 .update_points(this.points);
@@ -71,16 +72,22 @@ export class MainScene extends Scene {
             this.enemy_blue.start();
 
             // Game Over timeout
-            this.time.addEvent({
+            const game_over_timer = this.time.addEvent({
                 delay: 1000,
                 loop: true,
                 callback: () => {
                     if (this.game_over_timeout === 0) {
+                        game_over_timer.remove();
                         // You need remove the event listener to avoid duplicate events.
                         this.game.events.removeListener("start-game");
-                        // It is necessary to stop the scenes launched in parallel.
-                        this.scene.stop("HudScene");
-                        this.scene.start("CreditsScene", { points: this.points });
+                        // Fade to black, then roll the credits
+                        this.scene.get("HudScene").cameras.main.fadeOut(800, 0, 0, 0);
+                        this.cameras.main.fadeOut(800, 0, 0, 0);
+                        this.cameras.main.once("camerafadeoutcomplete", () => {
+                            // It is necessary to stop the scenes launched in parallel.
+                            this.scene.stop("HudScene");
+                            this.scene.start("CreditsScene", { points: this.points });
+                        });
                     } else {
                         this.game_over_timeout--;
                         this.scene.get("HudScene").update_timeout(this.game_over_timeout);

@@ -1,15 +1,39 @@
+html,
 body {
     margin: 0;
     padding: 0;
-    color: rgba(255, 255, 255, 0.87);
-    background-color: #1c172e;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    color: #f4ecd8;
+    background-color: #000;
+}
+
+/* The game fills the whole browser window; Phaser letterboxes it (black bars) to keep 16:9. */
+#app,
+#phaser-container {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
 }
 
 #app {
-    width: 100%;
-    height: 100vh;
     overflow: hidden;
     display: flex;
     justify-content: center;
     align-items: center;
+}
+
+/* Fonts */
+@font-face {
+    font-family: "Special Elite";
+    src:
+        url("/assets/fonts/SpecialElite-Regular.ttf")
+        format("truetype")
+}
+@font-face {
+    font-family: "Tapestry";
+    src:
+        url("/assets/fonts/Tapestry-Regular.ttf")
+        format("truetype")
 }

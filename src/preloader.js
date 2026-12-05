@@ -27,9 +27,8 @@ export class Preloader extends Phaser.Scene {
         this.load.animation("enemy-blue-anim", "enemies/enemy-blue/enemy-blue_anim.json");
         this.load.image("enemy-bullet", "enemies/enemy-bullet.png");
 
-        // Fonts
-        this.load.bitmapFont("pixelfont", "fonts/pixelfont.png", "fonts/pixelfont.xml");
-        this.load.image("knighthawks", "fonts/knight3.png");
+        // Music
+        this.load.audio("credits-music", "sounds/music/roll_credits.mp3");
 
         // Event to update the loading bar
         this.load.on("progress", (progress) => {
@@ -38,18 +37,13 @@ export class Preloader extends Phaser.Scene {
     }
 
     create() {
-        // Create bitmap font and load it in cache
-        const config = {
-            image: 'knighthawks',
-            width: 31,
-            height: 25,
-            chars: Phaser.GameObjects.RetroFont.TEXT_SET6,
-            charsPerRow: 10,
-            spacing: { x: 1, y: 1 }
-        };
-        this.cache.bitmapFont.add('knighthawks', Phaser.GameObjects.RetroFont.Parse(this, config));
-
-        // When all the assets are loaded go to the next scene
-        this.scene.start("SplashScene");
+        // Wait for the web fonts (declared in style.css) to load, then go to SplashScene.
+        // Text objects created before this would permanently render in the fallback font.
+        Promise.all([
+            document.fonts.load('16px "Special Elite"'),
+            document.fonts.load('16px "Tapestry"'),
+        ])
+            .catch((err) => console.warn("Font loading failed, using fallback fonts:", err))
+            .then(() => this.scene.start("SplashScene"));
     }
 }

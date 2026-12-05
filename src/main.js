@@ -13,16 +13,13 @@ const config = {
     parent: "phaser-container",
     width: 960,
     height: 540,
-    backgroundColor: "#1c172e",
-    pixelArt: true,
-    roundPixels: true,
-    max: {
-        width: 800,
-        height: 600,
-    },
+    backgroundColor: "#000000",
+    pixelArt: false,
     scale: {
+        // Scale the 960x540 game up to fill the browser window, keeping 16:9 (black bars if needed).
         mode: Phaser.Scale.FIT,
-        autoCenter: Phaser.Scale.CENTER_BOTH
+        autoCenter: Phaser.Scale.CENTER_BOTH,
+        fullscreenTarget: "app",
     },
     physics: {
         default: "arcade",
@@ -40,4 +37,11 @@ const config = {
     ]
 };
 
-new Game(config);
+const game = new Game(config);
+
+// Press F anywhere to toggle true (browser) fullscreen. Esc also exits.
+window.addEventListener("keydown", (event) => {
+    if (event.key === "f" || event.key === "F") {
+        game.scale.toggleFullscreen();
+    }
+});
