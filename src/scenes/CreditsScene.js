@@ -14,7 +14,6 @@ const CREDITS = [
 const SCROLL_SPEED = 60;
 
 export class CreditsScene extends Scene {
-    end_points = 0;
     credits = null;
     scroll_end_y = 0;
     finished = false;
@@ -25,9 +24,8 @@ export class CreditsScene extends Scene {
         super("CreditsScene");
     }
 
-    init(data) {
+    init() {
         this.cameras.main.fadeIn(1000, 0, 0, 0);
-        this.end_points = data.points || 0;
         this.finished = false;
         this.leaving = false;
     }
@@ -132,7 +130,7 @@ export class CreditsScene extends Scene {
         this.tweens.add({ targets: this.music, volume: 0, duration: 800 });
         this.cameras.main.fadeOut(800, 0, 0, 0);
         this.cameras.main.once("camerafadeoutcomplete", () => {
-            this.scene.start("MainScene");
+            this.scene.start("MenuScene");
         });
     }
 

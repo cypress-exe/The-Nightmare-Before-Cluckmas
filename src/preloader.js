@@ -10,22 +10,9 @@ export class Preloader extends Phaser.Scene {
     preload() {
         // Load all the assets
         this.load.setPath("assets");
-        this.load.image("logo", "logo.png");
-        this.load.image("floor");
-        this.load.image("background", "background.png");
 
-        this.load.image("player", "player/player.png");
-        this.load.atlas("propulsion-fire", "player/propulsion/propulsion-fire.png", "player/propulsion/propulsion-fire_atlas.json");
-        this.load.animation("propulsion-fire-anim", "player/propulsion/propulsion-fire_anim.json");
-
-        // Bullets
-        this.load.image("bullet", "player/bullet.png");
-        this.load.image("flares")
-
-        // Enemies
-        this.load.atlas("enemy-blue", "enemies/enemy-blue/enemy-blue.png", "enemies/enemy-blue/enemy-blue_atlas.json");
-        this.load.animation("enemy-blue-anim", "enemies/enemy-blue/enemy-blue_anim.json");
-        this.load.image("enemy-bullet", "enemies/enemy-bullet.png");
+        // Scenes
+        this.load.image("outside-house", "scenes/outside-house/outside-house.png");
 
         // Music
         this.load.audio("credits-music", "sounds/music/roll_credits.mp3");
@@ -37,13 +24,13 @@ export class Preloader extends Phaser.Scene {
     }
 
     create() {
-        // Wait for the web fonts (declared in style.css) to load, then go to SplashScene.
+        // Wait for the web fonts (declared in style.css) to load, then go to the menu.
         // Text objects created before this would permanently render in the fallback font.
         Promise.all([
             document.fonts.load('16px "Special Elite"'),
             document.fonts.load('16px "Tapestry"'),
         ])
             .catch((err) => console.warn("Font loading failed, using fallback fonts:", err))
-            .then(() => this.scene.start("SplashScene"));
+            .then(() => this.scene.start("MenuScene"));
     }
 }

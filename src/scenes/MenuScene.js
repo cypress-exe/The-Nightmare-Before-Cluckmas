@@ -1,4 +1,4 @@
-import { Scene } from "phaser";
+import { Scene, Textures } from "phaser";
 import { COLORS, HEX, textStyle, titleStyle } from "../fonts";
 
 export class MenuScene extends Scene {
@@ -14,7 +14,13 @@ export class MenuScene extends Scene {
         const { width, height } = this.scale;
         const center_y = height / 2 - 20;
 
-        // Dim the game behind the menu so the text stands out
+        // Backdrop: the outside-house scene, scaled to cover the screen and anchored to the bottom
+        // so the ground stays in view. Smooth filtering because it's hand-drawn, not pixel art.
+        const backdrop = this.add.image(width / 2, height, "outside-house").setOrigin(0.5, 1);
+        backdrop.texture.setFilter(Textures.FilterMode.LINEAR);
+        backdrop.setScale(Math.max(width / backdrop.width, height / backdrop.height));
+
+        // Dim the backdrop so the text stands out
         this.add.rectangle(0, 0, width, height, HEX.ink)
             .setAlpha(0.45)
             .setOrigin(0, 0);
@@ -62,13 +68,17 @@ export class MenuScene extends Scene {
         this.add.text(
             width / 2,
             height - 22,
-            "↑ ↓  move     Click / Space  fire     F  fullscreen",
+            "F  fullscreen",
             textStyle(16, { color: COLORS.mist, strokeThickness: 3 })
         ).setOrigin(0.5, 1);
 
-        // Send start-game event when user clicks
-        this.input.on("pointerdown", () => {
-            this.game.events.emit("start-game");
+        // Click to start: fade out, then go to the first scene
+        this.input.once("pointerdown", () => {
+            this.cameras.main.fadeOut(800, 0, 0, 0);
+            this.cameras.main.once("camerafadeoutcomplete", () => {
+                // TODO: start the first scene here once it exists
+                this.scene.start("CreditsScene");
+            });
         });
     }
 }

@@ -1,10 +1,7 @@
 import { Game } from "phaser";
 import { Preloader } from "./preloader";
 import { CreditsScene } from "./scenes/CreditsScene";
-import { HudScene } from "./scenes/HudScene";
-import { MainScene } from "./scenes/MainScene";
 import { MenuScene } from "./scenes/MenuScene";
-import { SplashScene } from "./scenes/SplashScene";
 import * as Phaser from 'phaser';
 
 // More information about config: https://newdocs.phaser.io/docs/3.70.0/Phaser.Types.Core.GameConfig
@@ -29,10 +26,7 @@ const config = {
     },
     scene: [
         Preloader,
-        SplashScene,
-        MainScene,
         MenuScene,
-        HudScene,
         CreditsScene
     ]
 };
