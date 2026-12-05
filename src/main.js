@@ -2,18 +2,20 @@ import { Game } from "phaser";
 import { Preloader } from "./preloader";
 import { CreditsScene } from "./scenes/CreditsScene";
 import { MenuScene } from "./scenes/MenuScene";
+import { VIEW_WIDTH, VIEW_HEIGHT, RENDER_SCALE } from "./view";
 import * as Phaser from 'phaser';
 
 // More information about config: https://newdocs.phaser.io/docs/3.70.0/Phaser.Types.Core.GameConfig
 const config = {
     type: Phaser.AUTO,
     parent: "phaser-container",
-    width: 960,
-    height: 540,
+    // Canvas size: the 960x540 view rendered at 2x (see view.js)
+    width: VIEW_WIDTH * RENDER_SCALE,
+    height: VIEW_HEIGHT * RENDER_SCALE,
     backgroundColor: "#000000",
     pixelArt: false,
     scale: {
-        // Scale the 960x540 game up to fill the browser window, keeping 16:9 (black bars if needed).
+        // Scale the canvas to fill the browser window, keeping 16:9 (black bars if needed).
         mode: Phaser.Scale.FIT,
         autoCenter: Phaser.Scale.CENTER_BOTH,
         fullscreenTarget: "app",

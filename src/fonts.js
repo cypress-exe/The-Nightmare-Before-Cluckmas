@@ -1,6 +1,8 @@
 // Shared colors and text styles so every scene looks consistent.
 // Fonts are declared in style.css and loaded in preloader.js before any scene starts.
 
+import { RENDER_SCALE } from "./view";
+
 export const COLORS = {
     bone: "#f4ecd8",      // main text: warm off-white, easier on the eyes than pure white
     mist: "#b9b2c9",      // secondary text / hints
@@ -20,10 +22,11 @@ export const HEX = {
 export const textStyle = (size, extra = {}) => ({
     fontFamily: '"Special Elite", serif',
     fontSize: `${size}px`,
+    resolution: RENDER_SCALE, // draw text at the canvas's real detail, not the 960x540 view's
     color: COLORS.bone,
     stroke: COLORS.ink,
     strokeThickness: Math.max(3, Math.round(size / 6)),
-    shadow: { offsetX: 0, offsetY: 2, color: "#000000", blur: 4, stroke: true, fill: true },
+    // shadow: { offsetX: 0, offsetY: 2, color: "#000000", blur: 4, stroke: true, fill: true },
     ...extra,
 });
 
@@ -31,10 +34,10 @@ export const textStyle = (size, extra = {}) => ({
 export const titleStyle = (size, extra = {}) => ({
     fontFamily: '"Tapestry", serif',
     fontSize: `${size}px`,
+    resolution: RENDER_SCALE, // draw text at the canvas's real detail, not the 960x540 view's
     color: COLORS.bone,
-    stroke: "#2a0610",
+    stroke: COLORS.ink,
     strokeThickness: Math.max(4, Math.round(size / 9)),
-    shadow: { offsetX: 0, offsetY: 0, color: COLORS.blood, blur: 18, stroke: true, fill: false },
-    padding: { x: 12, y: 12 }, // room for the glow so it doesn't get clipped
+    // shadow: { offsetX: 0, offsetY: 0, color: "#000000", blur: 4, stroke: true, fill: false },
     ...extra,
 });

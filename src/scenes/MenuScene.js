@@ -1,5 +1,6 @@
 import { Scene, Textures } from "phaser";
 import { COLORS, HEX, textStyle, titleStyle } from "../fonts";
+import { VIEW_WIDTH, VIEW_HEIGHT, setupCamera } from "../view";
 
 export class MenuScene extends Scene {
     constructor() {
@@ -7,11 +8,12 @@ export class MenuScene extends Scene {
     }
 
     init() {
+        setupCamera(this);
         this.cameras.main.fadeIn(1000, 0, 0, 0);
     }
 
     create() {
-        const { width, height } = this.scale;
+        const width = VIEW_WIDTH, height = VIEW_HEIGHT;
         const center_y = height / 2 - 20;
 
         // Backdrop: the outside-house scene, scaled to cover the screen and anchored to the bottom
@@ -22,15 +24,15 @@ export class MenuScene extends Scene {
 
         // Dim the backdrop so the text stands out
         this.add.rectangle(0, 0, width, height, HEX.ink)
-            .setAlpha(0.45)
+            .setAlpha(0.5)
             .setOrigin(0, 0);
 
         // Dark band behind the title, with thin red trim lines
         this.add.rectangle(0, center_y, width, 190, HEX.ink)
             .setAlpha(0.8)
             .setOrigin(0, 0.5);
-        this.add.rectangle(0, center_y - 95, width, 2, HEX.blood).setOrigin(0, 0.5);
-        this.add.rectangle(0, center_y + 95, width, 2, HEX.blood).setOrigin(0, 0.5);
+        // this.add.rectangle(0, center_y - 95, width, 2, HEX.blood).setOrigin(0, 0.5);
+        // this.add.rectangle(0, center_y + 95, width, 2, HEX.blood).setOrigin(0, 0.5);
 
         // Logo
         const logo_game = this.add.text(
@@ -40,12 +42,11 @@ export class MenuScene extends Scene {
             titleStyle(64, { align: "center" })
         )
         logo_game.setOrigin(0.5, 0.5);
-        logo_game.postFX.addShine(0.5, 0.2, 5);
 
         // Dark pill behind the prompt so it reads over the scenery
         this.add.rectangle(width / 2, center_y + 135, 300, 46, HEX.ink)
             .setAlpha(0.75)
-            .setStrokeStyle(1, HEX.blood, 0.8);
+            // .setStrokeStyle(1, HEX.blood, 0.8);
 
         const start_msg = this.add.text(
             width / 2,

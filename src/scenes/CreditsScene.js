@@ -1,5 +1,6 @@
 import { Scene } from "phaser";
 import { COLORS, HEX, textStyle, titleStyle } from "../fonts";
+import { VIEW_WIDTH, VIEW_HEIGHT, setupCamera } from "../view";
 
 // Placeholder credits: replace the lorem ipsum with real names/roles.
 const CREDITS = [
@@ -25,13 +26,14 @@ export class CreditsScene extends Scene {
     }
 
     init() {
+        setupCamera(this);
         this.cameras.main.fadeIn(1000, 0, 0, 0);
         this.finished = false;
         this.leaving = false;
     }
 
     create() {
-        const { width, height } = this.scale;
+        const width = VIEW_WIDTH, height = VIEW_HEIGHT;
 
         // Dark backdrop
         this.cameras.main.setBackgroundColor(HEX.ink);
@@ -100,7 +102,7 @@ export class CreditsScene extends Scene {
     }
 
     createSnow() {
-        const { width, height } = this.scale;
+        const width = VIEW_WIDTH, height = VIEW_HEIGHT;
 
         // Make a tiny round "snowflake" texture once
         if (!this.textures.exists("snowflake")) {
