@@ -1,0 +1,59 @@
+{
+    "name": "joe",
+    "size": [
+        96,
+        132
+    ],
+    "parts": [
+        {
+            "name": "leg-back",
+            "file": "parts/leg-back.png",
+            "bbox": [
+                48,
+                109,
+                62,
+                130
+            ]
+        },
+        {
+            "name": "body",
+            "file": "parts/body.png",
+            "bbox": [
+                2,
+                31,
+                94,
+                118
+            ]
+        },
+        {
+            "name": "face",
+            "file": "parts/face.png",
+            "bbox": [
+                25,
+                45,
+                69,
+                106
+            ]
+        },
+        {
+            "name": "hat",
+            "file": "parts/hat.png",
+            "bbox": [
+                10,
+                2,
+                93,
+                39
+            ]
+        },
+        {
+            "name": "leg-front",
+            "file": "parts/leg-front.png",
+            "bbox": [
+                33,
+                108,
+                48,
+                130
+            ]
+        }
+    ]
+}

@@ -1,0 +1,29 @@
+{
+    "name": "papa",
+    "size": [
+        399,
+        542
+    ],
+    "parts": [
+        {
+            "name": "body",
+            "file": "parts/body.png",
+            "bbox": [
+                2,
+                2,
+                397,
+                540
+            ]
+        },
+        {
+            "name": "face",
+            "file": "parts/face.png",
+            "bbox": [
+                77,
+                19,
+                299,
+                230
+            ]
+        }
+    ]
+}

@@ -1,0 +1,69 @@
+{
+    "name": "outside-house",
+    "size": [
+        1169,
+        764
+    ],
+    "layers": [
+        {
+            "name": "sky",
+            "file": "layers/sky.png",
+            "bbox": [
+                0,
+                0,
+                1169,
+                764
+            ]
+        },
+        {
+            "name": "ground-tree",
+            "file": "layers/ground-tree.png",
+            "bbox": [
+                0,
+                315,
+                1169,
+                764
+            ]
+        },
+        {
+            "name": "buildings",
+            "file": "layers/buildings.png",
+            "bbox": [
+                138,
+                444,
+                1070,
+                709
+            ]
+        },
+        {
+            "name": "buildings-small",
+            "file": "layers/buildings-small.png",
+            "bbox": [
+                17,
+                596,
+                1026,
+                706
+            ]
+        },
+        {
+            "name": "presents",
+            "file": "layers/presents.png",
+            "bbox": [
+                572,
+                646,
+                729,
+                705
+            ]
+        },
+        {
+            "name": "tree-lights",
+            "file": "layers/tree-lights.png",
+            "bbox": [
+                521,
+                274,
+                726,
+                630
+            ]
+        }
+    ]
+}

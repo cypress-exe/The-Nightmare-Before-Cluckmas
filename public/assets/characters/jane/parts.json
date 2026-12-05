@@ -1,0 +1,29 @@
+{
+    "name": "jane",
+    "size": [
+        86,
+        101
+    ],
+    "parts": [
+        {
+            "name": "shell",
+            "file": "parts/shell.png",
+            "bbox": [
+                2,
+                2,
+                84,
+                99
+            ]
+        },
+        {
+            "name": "spots",
+            "file": "parts/spots.png",
+            "bbox": [
+                19,
+                13,
+                53,
+                47
+            ]
+        }
+    ]
+}

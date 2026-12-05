@@ -1,0 +1,29 @@
+{
+    "name": "drone",
+    "size": [
+        177,
+        232
+    ],
+    "parts": [
+        {
+            "name": "body",
+            "file": "parts/body.png",
+            "bbox": [
+                2,
+                2,
+                175,
+                230
+            ]
+        },
+        {
+            "name": "face",
+            "file": "parts/face.png",
+            "bbox": [
+                47,
+                8,
+                127,
+                87
+            ]
+        }
+    ]
+}

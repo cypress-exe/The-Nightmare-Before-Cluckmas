@@ -1,0 +1,89 @@
+{
+    "name": "dad",
+    "size": [
+        289,
+        330
+    ],
+    "parts": [
+        {
+            "name": "leg-back",
+            "file": "parts/leg-back.png",
+            "bbox": [
+                103,
+                212,
+                245,
+                324
+            ]
+        },
+        {
+            "name": "wattle",
+            "file": "parts/wattle.png",
+            "bbox": [
+                254,
+                170,
+                275,
+                217
+            ]
+        },
+        {
+            "name": "body",
+            "file": "parts/body.png",
+            "bbox": [
+                2,
+                121,
+                287,
+                281
+            ]
+        },
+        {
+            "name": "feathers",
+            "file": "parts/feathers.png",
+            "bbox": [
+                33,
+                161,
+                261,
+                284
+            ]
+        },
+        {
+            "name": "leg-front",
+            "file": "parts/leg-front.png",
+            "bbox": [
+                142,
+                262,
+                188,
+                328
+            ]
+        },
+        {
+            "name": "eye",
+            "file": "parts/eye.png",
+            "bbox": [
+                205,
+                143,
+                229,
+                167
+            ]
+        },
+        {
+            "name": "wing",
+            "file": "parts/wing.png",
+            "bbox": [
+                67,
+                193,
+                195,
+                248
+            ]
+        },
+        {
+            "name": "hat",
+            "file": "parts/hat.png",
+            "bbox": [
+                158,
+                2,
+                266,
+                128
+            ]
+        }
+    ]
+}

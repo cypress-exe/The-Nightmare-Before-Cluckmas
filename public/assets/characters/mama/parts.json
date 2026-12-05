@@ -1,0 +1,49 @@
+{
+    "name": "mama",
+    "size": [
+        719,
+        582
+    ],
+    "parts": [
+        {
+            "name": "frame",
+            "file": "parts/frame.png",
+            "bbox": [
+                2,
+                2,
+                717,
+                580
+            ]
+        },
+        {
+            "name": "text-panel",
+            "file": "parts/text-panel.png",
+            "bbox": [
+                52,
+                446,
+                672,
+                559
+            ]
+        },
+        {
+            "name": "screen",
+            "file": "parts/screen.png",
+            "bbox": [
+                46,
+                50,
+                674,
+                395
+            ]
+        },
+        {
+            "name": "face",
+            "file": "parts/face.png",
+            "bbox": [
+                323,
+                169,
+                417,
+                232
+            ]
+        }
+    ]
+}

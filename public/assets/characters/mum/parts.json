@@ -1,0 +1,79 @@
+{
+    "name": "mum",
+    "size": [
+        296,
+        264
+    ],
+    "parts": [
+        {
+            "name": "leg-back",
+            "file": "parts/leg-back.png",
+            "bbox": [
+                120,
+                203,
+                156,
+                262
+            ]
+        },
+        {
+            "name": "body",
+            "file": "parts/body.png",
+            "bbox": [
+                2,
+                28,
+                294,
+                217
+            ]
+        },
+        {
+            "name": "shading",
+            "file": "parts/shading.png",
+            "bbox": [
+                20,
+                84,
+                261,
+                215
+            ]
+        },
+        {
+            "name": "leg-front",
+            "file": "parts/leg-front.png",
+            "bbox": [
+                157,
+                198,
+                191,
+                262
+            ]
+        },
+        {
+            "name": "eye",
+            "file": "parts/eye.png",
+            "bbox": [
+                201,
+                61,
+                225,
+                85
+            ]
+        },
+        {
+            "name": "wing",
+            "file": "parts/wing.png",
+            "bbox": [
+                49,
+                100,
+                187,
+                174
+            ]
+        },
+        {
+            "name": "bow",
+            "file": "parts/bow.png",
+            "bbox": [
+                182,
+                2,
+                248,
+                52
+            ]
+        }
+    ]
+}
