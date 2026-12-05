@@ -80,7 +80,7 @@ export class MainScene extends Scene {
                         this.game.events.removeListener("start-game");
                         // It is necessary to stop the scenes launched in parallel.
                         this.scene.stop("HudScene");
-                        this.scene.start("GameOverScene", { points: this.points });
+                        this.scene.start("CreditsScene", { points: this.points });
                     } else {
                         this.game_over_timeout--;
                         this.scene.get("HudScene").update_timeout(this.game_over_timeout);

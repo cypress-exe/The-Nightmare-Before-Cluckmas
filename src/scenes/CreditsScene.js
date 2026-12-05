@@ -1,9 +1,9 @@
 import { Scene } from "phaser";
 
-export class GameOverScene extends Scene {
+export class CreditsScene extends Scene {
     end_points = 0;
     constructor() {
-        super("GameOverScene");
+        super("CreditsScene");
     }
 
     init(data) {

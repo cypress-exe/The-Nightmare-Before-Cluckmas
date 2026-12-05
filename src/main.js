@@ -1,6 +1,6 @@
 import { Game } from "phaser";
 import { Preloader } from "./preloader";
-import { GameOverScene } from "./scenes/GameOverScene";
+import { CreditsScene } from "./scenes/CreditsScene";
 import { HudScene } from "./scenes/HudScene";
 import { MainScene } from "./scenes/MainScene";
 import { MenuScene } from "./scenes/MenuScene";
@@ -15,7 +15,7 @@ const config = {
     height: 540,
     backgroundColor: "#1c172e",
     pixelArt: true,
-    roundPixel: false,
+    roundPixels: true,
     max: {
         width: 800,
         height: 600,
@@ -36,7 +36,7 @@ const config = {
         MainScene,
         MenuScene,
         HudScene,
-        GameOverScene
+        CreditsScene
     ]
 };
 
