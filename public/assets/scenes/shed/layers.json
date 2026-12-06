@@ -1,0 +1,19 @@
+{
+    "name": "shed",
+    "size": [
+        1152,
+        796
+    ],
+    "layers": [
+        {
+            "name": "scene",
+            "file": "layers/scene.png",
+            "bbox": [
+                0,
+                0,
+                1152,
+                720
+            ]
+        }
+    ]
+}

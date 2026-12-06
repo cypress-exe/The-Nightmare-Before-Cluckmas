@@ -5,7 +5,7 @@
 // The stand-in card for Scene 3, until its art exists
 export const SCENE_3_CARD = {
     title: "Scene 3",
-    subtitle: "The Shed:  coming soon (no it's not)",
+    subtitle: "The Shed: coming soon (no it's not)",
     next: "PortalScene",
 };
 

@@ -39,6 +39,7 @@ OUT = ROOT / "public" / "assets"
 #                                          canvas coordinate N ("y" = top/bottom, "x" = left/right)
 #   {"name": n, "remove_white_bg": True}   the layer was drawn on solid white: make the white that
 #                                          touches the canvas edge transparent (white inside is kept)
+#   {"name": n, "drop_specks": True}       clear tiny isolated marks (stray dots from the paint app)
 CHARACTERS = {
     "Dad": ["leg-back", "wattle", "body", "feathers", "leg-front",
             {"split": "y", "at": 330, "parts": ["eye", "wing"]}, "hat"],
@@ -50,10 +51,15 @@ CHARACTERS = {
     "Mama": ["frame", "text-panel", "screen", "face"],
     "Papa": ["body", "face"],
     "Drone": ["body", "face"],
+    "Dead_Dad": [{"name": "body", "remove_white_bg": True}],
 }
 ITEMS = {
     "Jetpack": ["back-plate", "tanks"],
     "Activated_Jetpack": [{"name": "jetpack", "remove_white_bg": True}, "flames"],
+    "Egg_Yolk": ["yolk"],
+    "Pan": ["pan"],
+    "Safe": ["body", {"name": "dial", "drop_specks": True}],
+    "Shovel": ["shovel"],
 }
 PORTALS = {
     "Blue_Portal": ["portal"],
@@ -63,6 +69,11 @@ PORTALS = {
 SCENES = {
     "Outside_House": ["sky", "ground-tree", "buildings", "buildings-small", "presents", "tree-lights"],
     "Inside_House": ["room", "decor", "urn"],
+    "Shed": ["scene"],
+    # props: jellyfish portraits, the ladder, and the trophies (hats, bows, eggs) behind the door
+    # walls: cave walls, plus the throne, green portal and torches
+    # cage-spit: the hanging cage's bars and the spit over the fire
+    "Jellyfish_Central": ["background", "blue-portal", "cage-back", "props", "walls", "fire", "cage-spit", "door"],
 }
 # art-source/<folder> -> name list, exported to public/assets/<folder in lowercase>/
 OBJECTS = {"Characters": CHARACTERS, "Items": ITEMS, "Portals": PORTALS}
@@ -244,7 +255,11 @@ def expand_parts(spec, layers, source):
             parts.append((entry, img))
             continue
         if "name" in entry:
-            parts.append((entry["name"], remove_white_background(img) if entry.get("remove_white_bg") else img))
+            if entry.get("remove_white_bg"):
+                img = remove_white_background(img)
+            if entry.get("drop_specks"):
+                img = drop_specks(img)
+            parts.append((entry["name"], img))
             continue
         w, h = img.size
         at = entry["at"]
@@ -254,6 +269,36 @@ def expand_parts(spec, layers, source):
         second.paste(img.crop(box_b), box_b[:2])
         parts += [(entry["parts"][0], first), (entry["parts"][1], second)]
     return parts
+
+
+def drop_specks(img, max_pixels=20):
+    """Clears clumps of at most max_pixels touching visible pixels (8-way), e.g. stray dots."""
+    alpha = img.getchannel("A")
+    w, h = img.size
+    visible = alpha.load()
+    seen = set()
+    clear = []
+    for y in range(h):
+        for x in range(w):
+            if visible[x, y] == 0 or (x, y) in seen:
+                continue
+            clump, stack = [], [(x, y)]
+            seen.add((x, y))
+            while stack:
+                cx, cy = stack.pop()
+                clump.append((cx, cy))
+                for nx in (cx - 1, cx, cx + 1):
+                    for ny in (cy - 1, cy, cy + 1):
+                        if 0 <= nx < w and 0 <= ny < h and (nx, ny) not in seen and visible[nx, ny] > 0:
+                            seen.add((nx, ny))
+                            stack.append((nx, ny))
+            if len(clump) <= max_pixels:
+                clear += clump
+    out = img.copy()
+    pixels = out.load()
+    for xy in clear:
+        pixels[xy] = (0, 0, 0, 0)
+    return out
 
 
 def remove_white_background(img, tolerance=60, fringe=2):

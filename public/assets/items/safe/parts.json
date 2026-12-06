@@ -1,0 +1,29 @@
+{
+    "name": "safe",
+    "size": [
+        204,
+        165
+    ],
+    "parts": [
+        {
+            "name": "body",
+            "file": "parts/body.png",
+            "bbox": [
+                2,
+                2,
+                202,
+                163
+            ]
+        },
+        {
+            "name": "dial",
+            "file": "parts/dial.png",
+            "bbox": [
+                53,
+                31,
+                148,
+                114
+            ]
+        }
+    ]
+}

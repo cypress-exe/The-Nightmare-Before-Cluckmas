@@ -27,8 +27,12 @@ and need final assets. Update it as placeholders are added or replaced.
 
 ## Scene 3: the shed (not built)
 
-A "Scene 3, coming soon" card (`TitleCardScene.js`) stands in for the whole scene. Needs: shed,
-things Mum throws out of it, rusty shovel, garden, the nested safes, and Mum taking off on the jetpack.
+A "Scene 3, coming soon" card (`TitleCardScene.js`) stands in for the whole scene.
+
+Art now exported (not used yet): the shed backdrop (`scenes/shed`, drawn area 1152x720 of a
+1152x796 canvas), the shovel (`items/shovel`) and the safe (`items/safe`: body + dial).
+Still not drawn: the garden, the other things Mum throws out of the shed, and Mum taking off
+(the activated jetpack exists).
 
 ## Scene 4: Mum and Dad go into the portal
 
@@ -40,7 +44,12 @@ things Mum throws out of it, rusty shovel, garden, the nested safes, and Mum tak
 
 ## Scene 5: Jellyfish Central (not built)
 
-No art yet. Scene 4 ends with a white flash as Dad goes through the portal.
+Not built yet: Scene 4 ends with a white flash as Dad goes through the portal.
+
+Art now exported (not used yet): the level (`scenes/jellyfish-central`, 7130x4417, layers:
+background, blue-portal, cage-back, props, walls, fire, cage-spit, door), plus the pan
+(`items/pan`), egg yolk (`items/egg-yolk`) and dead Dad (`characters/dead-dad`). The level is
+wider than some GPUs' largest texture (often 4096px), so it'll need splitting or scaling to load.
 
 ## Everywhere
 

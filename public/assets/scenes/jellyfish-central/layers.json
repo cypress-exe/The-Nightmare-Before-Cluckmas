@@ -1,0 +1,89 @@
+{
+    "name": "jellyfish-central",
+    "size": [
+        7130,
+        4417
+    ],
+    "layers": [
+        {
+            "name": "background",
+            "file": "layers/background.png",
+            "bbox": [
+                0,
+                0,
+                7130,
+                4417
+            ]
+        },
+        {
+            "name": "blue-portal",
+            "file": "layers/blue-portal.png",
+            "bbox": [
+                6590,
+                215,
+                6874,
+                682
+            ]
+        },
+        {
+            "name": "cage-back",
+            "file": "layers/cage-back.png",
+            "bbox": [
+                2051,
+                491,
+                3165,
+                1126
+            ]
+        },
+        {
+            "name": "props",
+            "file": "layers/props.png",
+            "bbox": [
+                4266,
+                1691,
+                5891,
+                4215
+            ]
+        },
+        {
+            "name": "walls",
+            "file": "layers/walls.png",
+            "bbox": [
+                0,
+                0,
+                7130,
+                4417
+            ]
+        },
+        {
+            "name": "fire",
+            "file": "layers/fire.png",
+            "bbox": [
+                2187,
+                2080,
+                2834,
+                2620
+            ]
+        },
+        {
+            "name": "cage-spit",
+            "file": "layers/cage-spit.png",
+            "bbox": [
+                1978,
+                146,
+                3160,
+                2686
+            ]
+        },
+        {
+            "name": "door",
+            "file": "layers/door.png",
+            "bbox": [
+                4242,
+                2824,
+                4732,
+                3666
+            ]
+        }
+    ]
+}
