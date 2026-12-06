@@ -39,13 +39,14 @@ export class Cutscene {
         }
     }
 
-    // A spoken line. Options: { offscreen: "left" | "right" } for a voice with no character on screen.
-    async say(speaker, text, { offscreen = null } = {}) {
+    // A spoken line. A speaker who isn't in the cast (e.g. the photographer) is just a voice.
+    // Options: autoAdvance: ms  continue by itself this long after the line finishes typing
+    async say(speaker, text, { autoAdvance = null } = {}) {
         const { name, color } = speakerInfo(speaker);
         const character = this.cast[speaker];
         character?.setSpeaking(true);
         try {
-            await this.ui.dialogue.say({ name, color, text, offscreen });
+            await this.ui.dialogue.say({ name, color, text, autoAdvance });
         } finally {
             character?.setSpeaking(false);
         }

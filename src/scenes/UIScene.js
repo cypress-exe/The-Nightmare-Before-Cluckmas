@@ -1,11 +1,13 @@
 import { Scene } from "phaser";
 import { Dialogue } from "../systems/Dialogue";
+import { Viewfinder } from "../systems/Viewfinder";
 import { setupCamera } from "../view";
 
 // Overlay scene drawn on top of the story scenes. Holds UI that shouldn't move or zoom with the
-// story scene's camera (the dialogue box). Story scenes get it with `await openUI(this)`.
+// story scene's camera (dialogue box, camera viewfinder). Story scenes get it with `await openUI(this)`.
 export class UIScene extends Scene {
     dialogue = null;
+    viewfinder = null;
 
     constructor() {
         super("UI");
@@ -17,6 +19,7 @@ export class UIScene extends Scene {
 
     create() {
         this.dialogue = new Dialogue(this);
+        this.viewfinder = new Viewfinder(this);
     }
 }
 
@@ -41,5 +44,6 @@ export function openUI(scene) {
 export function closeUI(scene) {
     const ui = scene.scene.get("UI");
     ui.dialogue?.hide();
+    ui.viewfinder?.setVisible(false);
     scene.scene.stop("UI");
 }

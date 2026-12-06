@@ -3,12 +3,15 @@ import { COLORS, HEX, textStyle } from "../fonts";
 import { VIEW_WIDTH, VIEW_HEIGHT } from "../view";
 
 const TYPE_SPEED = 45;      // characters per second
-const INPUT_GRACE_MS = 150; // ignore clicks/keys right after a line appears (avoids double-skips)
+const INPUT_GRACE_MS = 50;  // ignore clicks/keys right after a line appears (avoids double-skips)
+const FONT_SIZE = 21;
+const LINE_SPACING = 6;
+const PADDING = 24;         // inside the box, around the text
 
-// Dialogue box shown at the bottom of the screen. Lives in UIScene so camera zooms don't affect it.
+// Dialogue box shown at the bottom (or top) of the screen. Lives in UIScene so camera zooms don't
+// affect it. A spoken line reads "Mum: Hello!", with "Mum:" and the box outline in the speaker's color.
 //
 //   await dialogue.say({ name: "Mum", color: "#ffd23f", text: "Hello!" });
-//   await dialogue.say({ name: "Photographer", color: "#b9b2c9", text: "Smile!", offscreen: "right" });
 //   await dialogue.narrate("Jane just sits there because she is an egg.");
 //   dialogue.setPlacement("top");   // move the box to the top of the screen (default "bottom")
 //
@@ -19,47 +22,43 @@ export class Dialogue {
         this.scene = scene;
         this.active = false;
         this.typing = false;
-        this.full_text = "";
+        this.lines = [];            // the current line, word-wrapped
+        this.total_chars = 0;
         this.shown_chars = 0;
         this.line_started = 0;
         this.resolve_line = null;
+        this.auto_advance = null;
+        this.auto_timer = null;
+        this.hide_timer = null;
 
         const margin = 18;
         const box_h = 104;
         this.margin = margin;
         this.box = { x: margin, y: VIEW_HEIGHT - margin - box_h, w: VIEW_WIDTH - margin * 2, h: box_h };
+        this.text_width = this.box.w - PADDING * 2;
 
         this.root = scene.add.container(0, 0).setDepth(100).setVisible(false);
+        this.bg = scene.add.graphics();
 
-        const bg = scene.add.graphics();
-        bg.fillStyle(HEX.ink, 0.88);
-        bg.fillRoundedRect(this.box.x, this.box.y, this.box.w, this.box.h, 10);
-        bg.lineStyle(1, 0xb9b2c9, 0.35);
-        bg.strokeRoundedRect(this.box.x, this.box.y, this.box.w, this.box.h, 10);
-
-        // Name plate sitting on the top-left edge of the box
-        this.name_bg = scene.add.graphics();
-        this.name_text = scene.add.text(this.box.x + 28, this.box.y, "", textStyle(18)).setOrigin(0, 0.5);
-
-        this.text = scene.add.text(this.box.x + 24, this.box.y + 24, "", textStyle(21, {
-            wordWrap: { width: this.box.w - 48 },
-            lineSpacing: 6,
-        }));
+        // A Text object can only have one color, so a line is made of three:
+        //   [name:] [first line of dialogue.....................]
+        //   [the rest of the dialogue, wrapped at the full width ]
+        const x = this.box.x + PADDING;
+        const y = this.box.y + PADDING;
+        this.name_text = scene.add.text(x, y, "", textStyle(FONT_SIZE));
+        this.first_line = scene.add.text(x, y, "", textStyle(FONT_SIZE));
+        this.rest = scene.add.text(x, y, "", textStyle(FONT_SIZE, { lineSpacing: LINE_SPACING }));
+        this.rest.setY(y + this.measureLineHeight() + LINE_SPACING);
 
         // "Continue" marker in the bottom-right corner, shown when the line has finished typing
         this.next_marker = scene.add.triangle(this.box.x + this.box.w - 26, this.box.y + this.box.h - 18,
             0, 0, 14, 0, 7, 10, 0xf4ecd8).setVisible(false);
         scene.tweens.add({ targets: this.next_marker, alpha: 0.3, duration: 500, yoyo: true, repeat: -1 });
 
-        // Off-screen speaker hint: a pulsing arrow at the screen edge pointing toward the voice.
-        // (Not inside root, so it stays put when the box moves to the top.)
-        this.offscreen_arrow = scene.add.container(0, 0).setDepth(100).setVisible(false);
-        const arrow = scene.add.triangle(0, 0, 0, 0, 0, 36, 26, 18, 0xf4ecd8).setStrokeStyle(3, HEX.ink);
-        this.offscreen_label = scene.add.text(0, 30, "off-screen", textStyle(14, { color: COLORS.mist })).setOrigin(0.5, 0);
-        this.offscreen_arrow.add([arrow, this.offscreen_label]);
-        scene.tweens.add({ targets: arrow, x: 8, duration: 450, yoyo: true, repeat: -1, ease: "Sine.InOut" });
+        this.root.add([this.bg, this.name_text, this.first_line, this.rest, this.next_marker]);
 
-        this.root.add([bg, this.name_bg, this.name_text, this.text, this.next_marker]);
+        // For measuring words while wrapping
+        this.measure_ctx = document.createElement("canvas").getContext("2d");
 
         // Advance on click / Space / Enter
         scene.input.on("pointerdown", () => this.advance());
@@ -78,62 +77,62 @@ export class Dialogue {
         });
     }
 
-    // A spoken line. offscreen: "left" | "right" shows an arrow toward an unseen speaker.
-    say({ name, color = COLORS.bone, text, offscreen = null }) {
-        this.setSpeaker(name, color, offscreen);
-        return this.showLine(text, { narration: false });
+    // A spoken line. autoAdvance: ms to wait after the line finishes typing, then continue without
+    // input (e.g. for a line that gets cut off).
+    say({ name, color = COLORS.bone, text, autoAdvance = null }) {
+        this.setSpeaker(name, color);
+        return this.showLine(text, { narration: false, autoAdvance });
     }
 
     // A narration / stage-direction line (no speaker)
     narrate(text) {
-        this.setSpeaker(null);
+        this.setSpeaker(null, COLORS.mist);
         return this.showLine(text, { narration: true });
     }
 
     // "bottom" (default) or "top": where the box sits, e.g. "top" when characters stand low on screen
     setPlacement(placement) {
-        this.root.y = placement === "top" ? -(this.box.y - this.margin - 14) : 0;
+        this.root.y = placement === "top" ? -(this.box.y - this.margin) : 0;
         return this;
     }
 
     hide() {
         this.root.setVisible(false);
-        this.offscreen_arrow.setVisible(false);
         this.active = false;
         this.type_timer.paused = true;
     }
 
-    setSpeaker(name, color, offscreen) {
-        this.name_bg.clear();
-        this.name_text.setVisible(!!name);
-        if (name) {
-            this.name_text.setText(offscreen ? `${name}  (off-screen)` : name).setColor(color);
-            const w = this.name_text.width + 32;
-            this.name_bg.fillStyle(HEX.ink, 1);
-            this.name_bg.fillRoundedRect(this.box.x + 12, this.box.y - 16, w, 32, 8);
-            this.name_bg.lineStyle(2, Number.parseInt(color.slice(1), 16), 0.9);
-            this.name_bg.strokeRoundedRect(this.box.x + 12, this.box.y - 16, w, 32, 8);
-        }
-
-        this.offscreen_arrow.setVisible(!!offscreen);
-        if (offscreen) {
-            const right = offscreen === "right";
-            this.offscreen_arrow.setPosition(right ? VIEW_WIDTH - 46 : 46, VIEW_HEIGHT * 0.42);
-            this.offscreen_arrow.list[0].setScale(right ? 1 : -1, 1);
-            this.offscreen_label.setX(right ? -8 : 8);
-        }
+    // Box outline and "Name:" in the speaker's color
+    setSpeaker(name, color) {
+        this.name_text.setText(name ? `${name}:` : "").setColor(color);
+        this.bg.clear();
+        this.bg.fillStyle(HEX.ink, 0.88);
+        this.bg.fillRoundedRect(this.box.x, this.box.y, this.box.w, this.box.h, 10);
+        this.bg.lineStyle(name ? 3 : 1.5, Number.parseInt(color.slice(1), 16), name ? 1 : 0.6);
+        this.bg.strokeRoundedRect(this.box.x, this.box.y, this.box.w, this.box.h, 10);
     }
 
-    showLine(text, { narration }) {
+    showLine(text, { narration, autoAdvance = null }) {
+        this.auto_advance = autoAdvance;
+        this.auto_timer?.remove();
+        this.hide_timer?.remove();
         // Finish the previous line's promise if something interrupts it
         if (this.resolve_line) this.resolve_line();
 
-        this.text.setFontStyle(narration ? "italic" : "");
-        this.text.setColor(narration ? COLORS.mist : COLORS.bone);
-        // Pre-wrap the full line so words don't jump to the next line while typing
-        this.full_text = this.text.getWrappedText(text).join("\n");
+        for (const t of [this.first_line, this.rest]) {
+            t.setFontStyle(narration ? "italic" : "");
+            t.setColor(narration ? COLORS.mist : COLORS.bone);
+        }
+        // The first line starts after "Name: "; the rest use the full width.
+        // Wrapped up front so words don't jump to the next line while typing.
+        const has_name = this.name_text.text !== "";
+        const indent = has_name ? this.name_text.width + this.measure(" ", this.first_line) : 0;
+        this.first_line.setX(this.name_text.x + indent);
+        this.lines = this.wrap(text, this.text_width - indent, this.text_width, this.first_line);
+        this.total_chars = this.lines.join("").length;
         this.shown_chars = 0;
-        this.text.setText("");
+        this.render();
+
         this.next_marker.setVisible(false);
         this.root.setVisible(true);
         this.active = true;
@@ -146,17 +145,69 @@ export class Dialogue {
         });
     }
 
+    // Splits text into lines: the first fits first_width, the others fit width
+    wrap(text, first_width, width, style_source) {
+        const lines = [];
+        let current = "";
+        let limit = first_width;
+        for (const word of text.split(" ")) {
+            const candidate = current ? `${current} ${word}` : word;
+            if (!current || this.measure(candidate, style_source) <= limit) {
+                current = candidate;
+            } else {
+                lines.push(current);
+                current = word;
+                limit = width;
+            }
+        }
+        lines.push(current);
+        return lines;
+    }
+
+    measure(text, style_source) {
+        const s = style_source.style;
+        this.measure_ctx.font = `${s.fontStyle} ${s.fontSize} ${s.fontFamily}`;
+        return this.measure_ctx.measureText(text).width;
+    }
+
+    measureLineHeight() {
+        const probe = this.scene.add.text(0, 0, "Ag", textStyle(FONT_SIZE));
+        const h = probe.height;
+        probe.destroy();
+        return h;
+    }
+
+    // Shows the first shown_chars characters, spread over the first line and the rest
+    render() {
+        const [first = "", ...others] = this.lines;
+        this.first_line.setText(first.slice(0, this.shown_chars));
+        let left = this.shown_chars - first.length;
+        const shown = [];
+        for (const line of others) {
+            if (left <= 0) break;
+            shown.push(line.slice(0, left));
+            left -= line.length;
+        }
+        this.rest.setText(shown.join("\n"));
+    }
+
     typeNext() {
         if (!this.typing) return;
         this.shown_chars++;
-        this.text.setText(this.full_text.slice(0, this.shown_chars));
-        if (this.shown_chars >= this.full_text.length) this.finishTyping();
+        this.render();
+        if (this.shown_chars >= this.total_chars) this.finishTyping();
     }
 
     finishTyping() {
         this.typing = false;
         this.type_timer.paused = true;
-        this.text.setText(this.full_text);
+        this.shown_chars = this.total_chars;
+        this.render();
+        if (this.auto_advance !== null) {
+            // Continue on our own after a moment (no "continue" marker, input not needed)
+            this.auto_timer = this.scene.time.delayedCall(this.auto_advance, () => this.continueLine());
+            return;
+        }
         this.next_marker.setVisible(true);
     }
 
@@ -166,10 +217,19 @@ export class Dialogue {
             this.finishTyping();
             return;
         }
+        if (this.auto_advance !== null) return; // this line continues by itself
+        this.continueLine();
+    }
+
+    continueLine() {
         const resolve = this.resolve_line;
         this.resolve_line = null;
         this.active = false;
         this.next_marker.setVisible(false);
+        // Hide the box right away unless another line follows immediately (that happens before the
+        // next frame, and cancels this). So during a pause or animation, the old line doesn't linger.
+        this.hide_timer?.remove();
+        this.hide_timer = this.scene.time.delayedCall(0, () => this.hide());
         if (resolve) resolve();
     }
 }

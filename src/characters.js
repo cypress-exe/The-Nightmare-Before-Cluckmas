@@ -1,8 +1,8 @@
-// Who's who: names and name-plate colours used by the dialogue box.
+// Who's who: names and theme colours (the dialogue box outline and "Name:" use them).
 // Character art lives in public/assets/characters/<key>/ (exported by tools/export_paint.py).
 
 export const CHARACTERS = {
-    dad: { name: "Dad", color: "#d9d9d9" },
+    dad: { name: "Dad", color: "#ff5a4f" },   // main character: red, like his wattle
     mum: { name: "Mum", color: "#ffd23f" },
     joe: { name: "Joe", color: "#8f9bff" },
     jane: { name: "Jane", color: "#efe3b0" },

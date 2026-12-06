@@ -14,6 +14,7 @@ export class Preloader extends Phaser.Scene {
 
         // Scenes
         this.load.image("outside-house", "scenes/outside-house/outside-house.png");
+        this.load.image("outside-house-lights", "scenes/outside-house/layers/tree-lights.png");
         this.load.image("inside-house", "scenes/inside-house/inside-house.png");
 
         // Characters: load each parts.json, then every part image it lists (as "<character>-<part>")

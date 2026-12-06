@@ -2,6 +2,8 @@ import { Game } from "phaser";
 import { Preloader } from "./preloader";
 import { CreditsScene } from "./scenes/CreditsScene";
 import { MenuScene } from "./scenes/MenuScene";
+import { InsideHouseScene } from "./scenes/InsideHouseScene";
+import { OutsideHouseScene } from "./scenes/OutsideHouseScene";
 import { UIScene } from "./scenes/UIScene";
 import { VIEW_WIDTH, VIEW_HEIGHT, RENDER_SCALE } from "./view";
 import * as Phaser from 'phaser';
@@ -30,6 +32,8 @@ const config = {
     scene: [
         Preloader,
         MenuScene,
+        InsideHouseScene,
+        OutsideHouseScene,
         CreditsScene,
         UIScene, // keep last: it draws on top of the other scenes
     ]

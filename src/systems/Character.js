@@ -7,6 +7,7 @@ import { HEX } from "../fonts";
 //   const dad = new Character(this, "dad", 300, 420, { height: 110 });
 //   await dad.walkTo(600);          // walks there, resolves on arrival
 //   dad.face("left");
+//   mum.carry(jane);                // jane now moves with mum (mum.carry(null) puts her down)
 //
 // The position (x, y) is the character's feet (bottom-centre). Sizes are in view pixels (960x540).
 // Walking animation: chickens swing their legs from the hip and bob; characters without legs waddle.
@@ -20,6 +21,8 @@ export class Character extends GameObjects.Container {
         this.walk_tween = null;
         this.parts = {};
         this.legs = [];
+        this.carried = null;    // another Character being held
+        this.carry_offset = { x: 0, y: 0 };
 
         const manifest = scene.cache.json.get(`${key}-parts`);
         if (!manifest) {
@@ -99,6 +102,31 @@ export class Character extends GameObjects.Container {
         return this;
     }
 
+    // Hold another character in front of this one (it follows as this one moves). Pass null to let go;
+    // the carried character is then put down on the ground at this character's feet level.
+    // offset: where to hold it, in view pixels from this character's feet, for when facing right.
+    carry(other, { x = null, y = null } = {}) {
+        if (this.carried && !other) {
+            this.carried.y = this.y;
+        }
+        this.carried = other;
+        if (other) {
+            this.carry_offset = {
+                x: x ?? this.frame_width * this.base_scale * 0.3,
+                y: y ?? -this.displayHeight * 0.3,
+            };
+            other.setDepth(this.depth + 1);
+            this.followCarried();
+        }
+        return this;
+    }
+
+    followCarried() {
+        if (!this.carried) return;
+        const dir = this.facing === "left" ? -1 : 1;
+        this.carried.setPosition(this.x + dir * this.carry_offset.x, this.y + this.carry_offset.y + this.rig.y * this.base_scale);
+    }
+
     // Walk to an x position. Returns a promise that resolves on arrival.
     walkTo(x, { speed = this.speed } = {}) {
         this.stopWalking();
@@ -138,6 +166,7 @@ export class Character extends GameObjects.Container {
     }
 
     tick(time, delta) {
+        this.followCarried();
         if (this.speaking_marker.visible) {
             this.speaking_marker.y = this.speaking_marker_y + Math.sin(time / 150) * 3 / this.base_scale;
         }

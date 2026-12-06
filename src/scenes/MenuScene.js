@@ -77,8 +77,7 @@ export class MenuScene extends Scene {
         this.input.once("pointerdown", () => {
             this.cameras.main.fadeOut(800, 0, 0, 0);
             this.cameras.main.once("camerafadeoutcomplete", () => {
-                // TODO: start the first scene here once it exists
-                this.scene.start("CreditsScene");
+                this.scene.start("InsideHouseScene");
             });
         });
     }

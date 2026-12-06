@@ -7,16 +7,15 @@ import { VIEW_WIDTH } from "../view";
 //   const controller = new PlayerController(this, dad, { minX: 60, maxX: 900 });
 //   controller.addInteraction({ x: 820, label: "Go outside", onInteract: () => ... });
 //
-// Controls: ← → or A D to walk, or click where to walk. E / Space / Enter interacts when a prompt shows.
+// Controls: ← → or A D to walk. E / Space / Enter interacts when a prompt shows.
 // Disabled automatically while a Cutscene plays.
 export class PlayerController {
-    constructor(scene, character, { minX = 40, maxX = VIEW_WIDTH - 40, clickToMove = true } = {}) {
+    constructor(scene, character, { minX = 40, maxX = VIEW_WIDTH - 40 } = {}) {
         this.scene = scene;
         this.character = character;
         this.minX = minX;
         this.maxX = maxX;
         this.enabled = true;
-        this.target_x = null;   // set by click-to-move
         this.interactions = [];
         this.current = null;    // interaction currently in range
 
@@ -27,13 +26,6 @@ export class PlayerController {
         });
         for (const name of ["e", "space", "enter"]) {
             this.keys[name].on("down", () => this.interact());
-        }
-
-        if (clickToMove) {
-            scene.input.on("pointerdown", (pointer) => {
-                if (!this.enabled) return;
-                this.target_x = Math.min(this.maxX, Math.max(this.minX, pointer.worldX));
-            });
         }
 
         // "[E] Do thing" prompt shown above the character when an interaction is in range
@@ -48,7 +40,6 @@ export class PlayerController {
 
     setEnabled(on) {
         this.enabled = on;
-        this.target_x = null;
         if (!on) {
             this.character.step(0, 0);
             this.prompt.setVisible(false);
@@ -76,21 +67,9 @@ export class PlayerController {
         if (!this.enabled) return;
         const c = this.character;
 
-        // Keyboard wins over click-to-move
         let direction = 0;
         if (this.keys.left.isDown || this.keys.a.isDown) direction -= 1;
         if (this.keys.right.isDown || this.keys.d.isDown) direction += 1;
-        if (direction !== 0) {
-            this.target_x = null;
-        } else if (this.target_x !== null) {
-            const dx = this.target_x - c.x;
-            if (Math.abs(dx) <= c.speed * delta / 1000) {
-                c.x = this.target_x;
-                this.target_x = null;
-            } else {
-                direction = Math.sign(dx);
-            }
-        }
 
         // Don't walk past the edges
         if ((direction < 0 && c.x <= this.minX) || (direction > 0 && c.x >= this.maxX)) direction = 0;
