@@ -44,7 +44,7 @@ export class PortalScene extends Scene {
         this.jetpack = new Jetpack(this, 0, 0, { height: JETPACK_HEIGHT }).equip(mum).ignite();
         this.cast = { dad, mum, joe };
 
-        const controller = new PlayerController(this, dad, { minX: 60, maxX: 900 });
+        const controller = new PlayerController(this, dad, { minX: 60, maxX: 900, footsteps: ["snow-step-1", "snow-step-2", "snow-step-3"] });
         controller.setEnabled(false);
         this.hint = new Hint(this, "Walk Dad to the jetpack   ( ← →  /  A D )");
 
@@ -72,9 +72,10 @@ export class PortalScene extends Scene {
         // Mum goes into the portal, with Dad and Joe running after her
         const run = (async () => {
             await cs.wait(700);
-            await dad.walkTo(DAD_STOP_X, { speed: 230 });
+            await dad.walkTo(DAD_STOP_X, { speed: 230 }, ["snow-step-1", "snow-step-2", "snow-step-3"]);
         })();
         await this.jetIntoPortal(mum, { x: PORTAL.x - 8, duration: 2600 });
+        this.sound.play("portal-enter-exit", { volume: 1 });
         await run;
         await cs.wait(1300);
 
@@ -89,7 +90,7 @@ export class PortalScene extends Scene {
 
         // Joe hops down and steps aside, and Dad turns to him
         dad.carry(null);
-        await joe.walkTo(dad.x - 58, { speed: 160 });
+        await joe.walkTo(dad.x - 58, { speed: 160 }, ["snow-step-1", "snow-step-2", "snow-step-3"]);
         joe.face("right");
         dad.face("left");
         await cs.wait(200);
@@ -141,6 +142,7 @@ export class PortalScene extends Scene {
         this.portal.pulse();
         this.portal.ripple(start.x, { width: 34, depth: 2 });
         const progress = { t: 0 };
+        this.sound.play("portal-enter-exit", { volume: 1 });
         return new Promise((resolve) => {
             this.tweens.add({
                 targets: progress,
@@ -157,6 +159,7 @@ export class PortalScene extends Scene {
                     jetpack.setAngle(540 * t);
                 },
                 onComplete: () => {
+                    this.sound.play("snow-impact", { volume: 1 });
                     this.cameras.main.shake(150, 0.0005);
                     this.tweens.add({ targets: jetpack, y: end.y - 10, duration: 110, ease: "Sine.Out", yoyo: true, onComplete: resolve });
                 },
@@ -173,7 +176,7 @@ export class PortalScene extends Scene {
         const cs = this.cs;
 
         // Dad puts the jetpack on and fires it up
-        await dad.walkTo(JETPACK_X);
+        await dad.walkTo(JETPACK_X, {}, ["snow-step-1", "snow-step-2", "snow-step-3"]);
         this.jetpack.equip(dad);
         dad.face(PORTAL.x < dad.x ? "left" : "right");
         joe.face(dad.x < joe.x ? "left" : "right");
@@ -191,6 +194,7 @@ export class PortalScene extends Scene {
             ease: "Sine.InOut",
             bend: { x: dad.x, y: this.portal.beneath(dad).y + 30 },
         });
+        this.sound.play("portal-enter-exit", { volume: 1 });
         // A white-out through the portal, into Scene 5 (which fades in from white)
         this.cameras.main.fadeOut(700, 255, 255, 255);
         this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("JellyfishCentralScene"));

@@ -51,6 +51,16 @@ export class Preloader extends Phaser.Scene {
         this.load.audio("jellyfish-central", "sounds/music/jellyfish_central.mp3");
         this.load.audio("credits-music", "sounds/music/roll_credits.mp3");
 
+        // Sound Effects
+        this.load.audio("short-kiss", "sounds/sfx/short_kiss.mp3");
+        this.load.audio("door-open", "sounds/sfx/door_opening.mp3");
+        this.load.audio("portal-enter-exit", "sounds/sfx/portal_enter_and_exit.mp3");
+        for (let i = 1; i <= 3; i++) {
+            this.load.audio(`snow-step-${i}`, `sounds/sfx/snow_footstep${i}.mp3`);
+        }
+        this.load.audio("digging", "sounds/sfx/digging_short.mp3");
+        this.load.audio("snow-impact", "sounds/sfx/jetpack_landing_in_snow.mp3");
+
         // Event to update the loading bar
         this.load.on("progress", (progress) => {
             console.log("Loading: " + Math.round(progress * 100) + "%");

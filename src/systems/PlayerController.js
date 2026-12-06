@@ -12,14 +12,18 @@ import { VIEW_WIDTH } from "../view";
 // An interaction can also have a y (and yRange, default 60) for levels with more than one floor.
 // Disabled automatically while a Cutscene plays.
 export class PlayerController {
-    constructor(scene, character, { minX = 40, maxX = VIEW_WIDTH - 40, interactKeys = ["e", "space", "enter"] } = {}) {
+    constructor(scene, character, { minX = 40, maxX = VIEW_WIDTH - 40, interactKeys = ["e", "space", "enter"], footsteps = null, stepDistance = 80 } = {}) {
         this.scene = scene;
         this.character = character;
         this.minX = minX;
         this.maxX = maxX;
         this.enabled = true;
         this.interactions = [];
-        this.current = null;    // interaction currently in range
+        this.current = null; // interaction currently in range
+        this.footsteps = footsteps; // array of sound keys, or null for silence
+        this.stepDistance = stepDistance; // pixels walked per footstep
+        this.stepTravel = stepDistance; // so the first step plays right away
+        this.lastFootstep = null;
 
         const K = Input.Keyboard.KeyCodes;
         this.keys = scene.input.keyboard.addKeys({
@@ -75,9 +79,29 @@ export class PlayerController {
 
         // Don't walk past the edges
         if ((direction < 0 && c.x <= this.minX) || (direction > 0 && c.x >= this.maxX)) direction = 0;
+        const prevX = c.x;
         c.step(direction, delta);
         c.x = Math.min(this.maxX, Math.max(this.minX, c.x));
+        this.updateFootsteps(Math.abs(c.x - prevX));
         this.updateInteractions();
+    }
+
+    // Plays a random footstep (never the same one twice in a row) every stepDistance pixels
+    updateFootsteps(moved) {
+        if (!this.footsteps || moved === 0) {
+            this.stepTravel = this.stepDistance;
+            return;
+        }
+        this.stepTravel += moved;
+        if (this.stepTravel < this.stepDistance) return;
+        this.stepTravel = 0;
+
+        const options = this.footsteps.filter((k) => k !== this.lastFootstep);
+        this.lastFootstep = options[Math.floor(Math.random() * options.length)];
+        this.scene.sound.play(this.lastFootstep, {
+            volume: 0.4 + Math.random() * 0.1,
+            detune: Math.random() * 300 - 150,
+        });
     }
 
     // Shows the prompt for the nearest interaction in range

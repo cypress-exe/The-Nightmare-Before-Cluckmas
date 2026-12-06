@@ -69,7 +69,7 @@ export class ShedScene extends Scene {
         dad.carryOnBack(joe);
         this.cast = { dad, mum, joe };
 
-        const controller = new PlayerController(this, dad, { minX: 60, maxX: VIEW_WIDTH - 30 });
+        const controller = new PlayerController(this, dad, { minX: 60, maxX: VIEW_WIDTH - 30, footsteps: ["snow-step-1", "snow-step-2", "snow-step-3"] });
         controller.setEnabled(false);
         this.controller = controller;
         this.hint = new Hint(this, "Run after Mum   ( →  /  D )");
@@ -109,10 +109,10 @@ export class ShedScene extends Scene {
         // Mum runs straight into the shed; Dad and Joe catch up
         const catch_up = (async () => {
             await cs.wait(500);
-            await dad.walkTo(590, { speed: 230 });
+            await dad.walkTo(590, { speed: 230 }, ["snow-step-1", "snow-step-2", "snow-step-3"]);
             dad.face("right");
         })();
-        await mum.walkTo(this.doorway.centerX, { speed: 260 });
+        await mum.walkTo(this.doorway.centerX, { speed: 260 }, ["snow-step-1", "snow-step-2", "snow-step-3"]);
         await this.goIntoShed(mum);
 
         // She tears through it: the door rattles, then bangs open and stuff comes flying out
@@ -136,10 +136,10 @@ export class ShedScene extends Scene {
         // She digs in the snow beside the shed, with Dad and Joe following to watch
         const follow = (async () => {
             await cs.wait(600);
-            await dad.walkTo(DAD_WATCHING);
+            await dad.walkTo(DAD_WATCHING, {}, ["snow-step-1", "snow-step-2", "snow-step-3"]);
             dad.face("left");
         })();
-        await mum.walkTo(HOLE_X + 36, { speed: MUM_SPEED });
+        await mum.walkTo(HOLE_X + 36, { speed: MUM_SPEED }, ["snow-step-1", "snow-step-2", "snow-step-3"]);
         mum.face("left");
         await follow;
         await cs.focus({ x: SAFE_X + 20, y: GROUND_Y - 60 }, { zoom: 1.5, duration: 800 });
@@ -169,7 +169,7 @@ export class ShedScene extends Scene {
         // The smallest one holds the jetpack
         const jetpack = await this.popOutJetpack(current);
         await cs.wait(300);
-        await mum.walkTo(jetpack.x + 6, { speed: 120 });
+        await mum.walkTo(jetpack.x + 6, { speed: 120 }, ["snow-step-1", "snow-step-2", "snow-step-3"]);
         jetpack.equip(mum);
         mum.face("right");
         await cs.wait(250);
@@ -203,6 +203,7 @@ export class ShedScene extends Scene {
     // The door swings open towards the viewer (squashed against the wall, showing its darker back),
     // or shut again
     swingDoor(open, duration = 300) {
+        this.sound.play("door-open");
         const full = this.door.scaleY;
         return this.tween({
             targets: this.door,
@@ -319,6 +320,7 @@ export class ShedScene extends Scene {
 
     // Shovel strokes: the blade goes in, dirt flies onto the pile, and the hole grows
     async dig(character, shovel, strokes) {
+        this.sound.play("digging");
         const rest = { y: shovel.y, angle: shovel.angle };
         for (let i = 1; i <= strokes; i++) {
             // Tips upright and drives the blade into the ground in front
@@ -398,7 +400,7 @@ export class ShedScene extends Scene {
         // She drags it out, walking backwards... well, pulling it along behind her
         mum.face("right");
         await Promise.all([
-            mum.walkTo(MUM_AT_SAFES, { speed: DRAG_SPEED }),
+            mum.walkTo(MUM_AT_SAFES, { speed: DRAG_SPEED }, ["snow-step-1", "snow-step-2", "snow-step-3"]),
             this.tween({ targets: safe, x: SAFE_X, duration: ((MUM_AT_SAFES - mum.x) / DRAG_SPEED) * 1000, ease: "Linear" }),
         ]);
         mum.face("left");

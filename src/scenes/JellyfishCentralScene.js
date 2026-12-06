@@ -65,7 +65,8 @@ export class JellyfishCentralScene extends Scene {
     async create() {
         //Start playing the 'jellyfish-central' music for this section of the game.
         this.sound.play("jellyfish-central", { loop: true, volume: 0.25 });
-
+        this.sound.play("portal-enter-exit", { volume: 1 });
+        
         const { width, height } = tiledSceneSize(this, KEY, LEVEL_SCALE);
         this.levelSize = { width, height };
         this.grid = tiledSceneGrid(this, KEY, LEVEL_SCALE);

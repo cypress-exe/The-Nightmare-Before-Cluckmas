@@ -133,12 +133,15 @@ export class InsideHouseScene extends Scene {
             ease: "Sine.Out",
             onComplete: () => heart.destroy(),
         });
+        // Playing a cute kiss sound.
+        this.sound.play("short-kiss", { volume: 0.5 });
         // Resolves once the kiss lands; the heart keeps floating while the next line starts
         return new Promise((resolve) => this.time.delayedCall(450, resolve));
     }
 
     async goOutside(controller, cs) {
         if (this.leaving) return;
+        this.sound.play("door-open");
         this.leaving = true;
         controller.setEnabled(false);
         this.hint.hide();

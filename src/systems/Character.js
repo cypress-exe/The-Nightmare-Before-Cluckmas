@@ -144,17 +144,37 @@ export class Character extends GameObjects.Container {
     }
 
     // Walk to an x position. Returns a promise that resolves on arrival.
-    walkTo(x, { speed = this.speed } = {}) {
+    walkTo(x, { speed = this.speed } = {}, walk_sounds = null) {
         this.stopWalking();
         const distance = Math.abs(x - this.x);
         if (distance < 1) return Promise.resolve();
         this.face(x < this.x ? "left" : "right");
         this.walking = true;
+
+        const stepDistance = 80;        // pixels walked per footstep
+        let stepTravel = stepDistance;  // so the first step plays right away
+        let prevX = this.x;
+        let lastSound = null;
+
         return new Promise((resolve) => {
             this.walk_tween = this.scene.tweens.add({
                 targets: this,
                 x,
                 duration: (distance / speed) * 1000,
+                onUpdate: () => {
+                    if (!walk_sounds) return;
+                    stepTravel += Math.abs(this.x - prevX);
+                    prevX = this.x;
+                    if (stepTravel < stepDistance) return;
+                    stepTravel = 0;
+
+                    const options = walk_sounds.filter((k) => k !== lastSound);
+                    lastSound = options[Math.floor(Math.random() * options.length)];
+                    this.scene.sound.play(lastSound, {
+                        volume: 0.4 + Math.random() * 0.1,
+                        detune: Math.random() * 300 - 150,
+                    });
+                },
                 onComplete: () => {
                     this.walk_tween = null;
                     this.walking = false;

@@ -57,6 +57,7 @@ export class DroneSwarm {
                 // Start inside the portal (hidden by its mask), spread across its opening, and drop out
                 const x = this.portal.x + (point.x - this.portal.x) * 0.35;
                 const drone = this.spawn(x, this.portal.y - 14);
+                this.scene.sound.play("portal-enter-exit", { volume: 1 });
                 this.portal.ripple(x, { width: 40, depth: 2 });
                 const below = this.portal.beneath(drone, x);
                 await drone.moveTo(x, below.y + 6, { duration: 700, ease: "Sine.Out", turn: false });
@@ -148,6 +149,7 @@ export class DroneSwarm {
         });
         spark.destroy();
         halo.destroy();
+        this.scene.sound.play("portal-enter-exit", { volume: 1 });
         this.portal?.pulse();
     }
 

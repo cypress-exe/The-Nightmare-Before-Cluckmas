@@ -209,6 +209,7 @@ export class OutsideHouseScene extends Scene {
         ]);
         // ...and through it
         await this.portal.swallow([grabber, escort, dead], { duration: 900 });
+        this.sound.play("portal-enter-exit", { volume: 1 });
         wriggle.remove();
         [grabber, escort, dead].forEach((d) => this.swarm.cut(d));
     }
