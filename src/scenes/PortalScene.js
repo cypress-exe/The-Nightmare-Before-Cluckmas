@@ -1,5 +1,5 @@
 import { Scene } from "phaser";
-import { VIEW_WIDTH, setupCamera } from "../view";
+import { setupCamera } from "../view";
 import { openUI } from "./UIScene";
 import { GROUND_Y, PORTAL, DRONE_SPOTS } from "./outsideLayout";
 import { addOutsideHouse } from "../systems/backdrop";
@@ -11,8 +11,8 @@ import { DroneSwarm } from "../systems/drones";
 import { Jetpack } from "../systems/Jetpack";
 import { Hint } from "../systems/hint";
 
-const DAD_STOP_X = 560;     // where Dad (with Joe on his back) stops under the portal
-const JETPACK_X = 250;      // where the jetpack lands after being thrown out of the portal
+const DAD_STOP_X = 300;     // where Dad (with Joe on his back) stops under the portal
+const JETPACK_X = 620;      // where the jetpack lands after being thrown out of the portal
 const JETPACK_HEIGHT = 36;
 
 // Scene 4: back outside the house. Mum flies into the portal on her jetpack, screeches, and the
@@ -35,12 +35,12 @@ export class PortalScene extends Scene {
         this.swarm = new DroneSwarm(this, this.portal);
         this.swarm.place([DRONE_SPOTS[0], DRONE_SPOTS[4]]);
 
-        // Dad (giving Joe a piggyback) runs in from the shed, off to the right...
-        const dad = new Character(this, "dad", VIEW_WIDTH + 70, GROUND_Y, { height: 84, facing: "left" });
-        const joe = new Character(this, "joe", VIEW_WIDTH + 70, GROUND_Y, { height: 40, facing: "left" });
+        // Dad (giving Joe a piggyback) runs in from the shed, off to the left...
+        const dad = new Character(this, "dad", -70, GROUND_Y, { height: 84, facing: "right" });
+        const joe = new Character(this, "joe", -70, GROUND_Y, { height: 40, facing: "right" });
         dad.carryOnBack(joe);
         // ...behind Mum, who blasted off on the jetpack she dug up
-        const mum = new Character(this, "mum", VIEW_WIDTH + 70, 380, { height: 70, facing: "left" }).setFloating(true);
+        const mum = new Character(this, "mum", -70, 380, { height: 70, facing: "right" }).setFloating(true);
         this.jetpack = new Jetpack(this, 0, 0, { height: JETPACK_HEIGHT }).equip(mum).ignite();
         this.cast = { dad, mum, joe };
 
@@ -74,7 +74,7 @@ export class PortalScene extends Scene {
             await cs.wait(700);
             await dad.walkTo(DAD_STOP_X, { speed: 230 });
         })();
-        await this.jetIntoPortal(mum, { x: PORTAL.x + 8, duration: 2600 });
+        await this.jetIntoPortal(mum, { x: PORTAL.x - 8, duration: 2600 });
         await run;
         await cs.wait(1300);
 
@@ -89,9 +89,9 @@ export class PortalScene extends Scene {
 
         // Joe hops down and steps aside, and Dad turns to him
         dad.carry(null);
-        await joe.walkTo(dad.x + 58, { speed: 160 });
-        joe.face("left");
-        dad.face("right");
+        await joe.walkTo(dad.x - 58, { speed: 160 });
+        joe.face("right");
+        dad.face("left");
         await cs.wait(200);
 
         await cs.say("dad", "Son, I must leave you here to save both your sister and your mum. Stay put, don't move.");
@@ -132,7 +132,7 @@ export class PortalScene extends Scene {
     throwJetpack() {
         // Starts just above the portal's line, hidden by its mask, and falls out of it
         const start = { x: PORTAL.x, y: PORTAL.y - JETPACK_HEIGHT / 2 - 14 };
-        const control = { x: PORTAL.x - 40, y: PORTAL.y + 150 };
+        const control = { x: PORTAL.x + 40, y: PORTAL.y + 150 };
         const end = { x: JETPACK_X, y: GROUND_Y - JETPACK_HEIGHT / 2 };
         const jetpack = this.portal.applyMask(this.jetpack.unequip(start.x, start.y).ignite(false));
         this.portal.pulse();
@@ -151,7 +151,7 @@ export class PortalScene extends Scene {
                         u * u * start.x + 2 * u * t * control.x + t * t * end.x,
                         u * u * start.y + 2 * u * t * control.y + t * t * end.y,
                     );
-                    jetpack.setAngle(-540 * t);
+                    jetpack.setAngle(540 * t);
                 },
                 onComplete: () => {
                     this.cameras.main.shake(150, 0.0005);
@@ -173,7 +173,7 @@ export class PortalScene extends Scene {
         await dad.walkTo(JETPACK_X);
         this.jetpack.equip(dad);
         dad.face(PORTAL.x < dad.x ? "left" : "right");
-        joe.face("left");
+        joe.face(dad.x < joe.x ? "left" : "right");
         await cs.wait(400);
         this.jetpack.ignite();
         this.cameras.main.shake(500, 0.0007);
@@ -183,7 +183,7 @@ export class PortalScene extends Scene {
         dad.setFloating(true);
         this.jetpack.ignite(true, 1.25);
         await this.jetIntoPortal(dad, {
-            x: PORTAL.x - 6,
+            x: PORTAL.x + 6,
             duration: 1500,
             ease: "Sine.InOut",
             bend: { x: dad.x, y: this.portal.beneath(dad).y + 30 },

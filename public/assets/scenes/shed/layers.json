@@ -12,7 +12,27 @@
                 0,
                 0,
                 1152,
-                720
+                739
+            ]
+        },
+        {
+            "name": "inside",
+            "file": "layers/inside.png",
+            "bbox": [
+                927,
+                518,
+                1056,
+                703
+            ]
+        },
+        {
+            "name": "door",
+            "file": "layers/door.png",
+            "bbox": [
+                928,
+                518,
+                1055,
+                703
             ]
         }
     ]

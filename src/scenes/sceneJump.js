@@ -1,18 +1,11 @@
 // Number keys jump straight to a story scene (handy for testing and demos):
-//   1  inside the house          3  the shed (placeholder card for now)
+//   1  inside the house          3  the shed
 //   2  the invasion              4  Mum and Dad go into the portal
-
-// The stand-in card for Scene 3, until its art exists
-export const SCENE_3_CARD = {
-    title: "Scene 3",
-    subtitle: "The Shed: coming soon (no it's not)",
-    next: "PortalScene",
-};
 
 const STORY_SCENES = {
     1: ["InsideHouseScene"],
     2: ["OutsideHouseScene", { from: "invasion" }],
-    3: ["TitleCardScene", SCENE_3_CARD],
+    3: ["ShedScene"],
     4: ["PortalScene"],
 };
 

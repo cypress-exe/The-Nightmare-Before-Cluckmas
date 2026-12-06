@@ -4,6 +4,7 @@ import { CreditsScene } from "./scenes/CreditsScene";
 import { MenuScene } from "./scenes/MenuScene";
 import { InsideHouseScene } from "./scenes/InsideHouseScene";
 import { OutsideHouseScene } from "./scenes/OutsideHouseScene";
+import { ShedScene } from "./scenes/ShedScene";
 import { TitleCardScene } from "./scenes/TitleCardScene";
 import { PortalScene } from "./scenes/PortalScene";
 import { UIScene } from "./scenes/UIScene";
@@ -37,6 +38,7 @@ const config = {
         MenuScene,
         InsideHouseScene,
         OutsideHouseScene,
+        ShedScene,
         TitleCardScene,
         PortalScene,
         CreditsScene,

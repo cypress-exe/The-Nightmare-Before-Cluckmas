@@ -1,7 +1,6 @@
 import { Scene } from "phaser";
-import { RENDER_SCALE, VIEW_WIDTH, setupCamera } from "../view";
+import { RENDER_SCALE, setupCamera } from "../view";
 import { openUI } from "./UIScene";
-import { SCENE_3_CARD } from "./sceneJump";
 import { GROUND_Y, PORTAL, DRONE_SPOTS } from "./outsideLayout";
 import { addOutsideHouse } from "../systems/backdrop";
 import { Character } from "../systems/Character";
@@ -160,22 +159,23 @@ export class OutsideHouseScene extends Scene {
         await this.stealJane(cs);
         await cs.wait(300);
 
-        // Mum rushes toward the shed (off to the right)
-        const mum_run = mum.walkTo(VIEW_WIDTH + 80, { speed: 260 });
+        // Mum rushes toward the shed
+        // (it's off to the left, past the houses)
+        const mum_run = mum.walkTo(-80, { speed: 260 });
         await cs.wait(350);
         // Dad picks up Joe, puts him on his back, and takes off after her
         await dad.walkTo(joe.x - 24, { speed: 220 });
-        dad.face("right").carryOnBack(joe);
+        dad.face("left").carryOnBack(joe);
         await cs.wait(250);
-        const dad_run = dad.walkTo(VIEW_WIDTH + 80, { speed: 230 });
+        const dad_run = dad.walkTo(-80, { speed: 230 });
 
         await cs.say(["dad", "joe"], "Where are you going?");
         await cs.say("mum", "The shed.");
         await Promise.all([mum_run, dad_run]);
 
-        // Scene 3 (the shed) isn't built yet: show a placeholder card, then go on to Scene 4
+        // On to Scene 3, at the shed
         await cs.fadeOut(700);
-        this.scene.start("TitleCardScene", SCENE_3_CARD);
+        this.scene.start("ShedScene");
     }
 
     // The drones swoop down, snatch Jane, and carry her (wriggling) up and back through the portal.

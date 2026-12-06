@@ -69,7 +69,10 @@ PORTALS = {
 SCENES = {
     "Outside_House": ["sky", "ground-tree", "buildings", "buildings-small", "presents", "tree-lights"],
     "Inside_House": ["room", "decor", "urn"],
-    "Shed": ["scene"],
+    # inside: the inside of the shed, seen through the open doorway (it sits over the wall)
+    "Shed": ["scene", "inside", "door"],
+    # The lair: a purple cave with a green portal on its left
+    "The_Lair": ["background", "green-portal", "walls"],
     # props: jellyfish portraits, the ladder, and the trophies (hats, bows, eggs) behind the door
     # walls: cave walls, plus the throne, green portal and torches
     # cage-spit: the hanging cage's bars and the spit over the fire

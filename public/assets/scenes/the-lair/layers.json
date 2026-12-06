@@ -1,0 +1,39 @@
+{
+    "name": "the-lair",
+    "size": [
+        1169,
+        796
+    ],
+    "layers": [
+        {
+            "name": "background",
+            "file": "layers/background.png",
+            "bbox": [
+                0,
+                0,
+                1152,
+                796
+            ]
+        },
+        {
+            "name": "green-portal",
+            "file": "layers/green-portal.png",
+            "bbox": [
+                65,
+                224,
+                268,
+                546
+            ]
+        },
+        {
+            "name": "walls",
+            "file": "layers/walls.png",
+            "bbox": [
+                0,
+                0,
+                1152,
+                796
+            ]
+        }
+    ]
+}

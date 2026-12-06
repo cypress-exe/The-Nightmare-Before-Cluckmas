@@ -25,14 +25,20 @@ and need final assets. Update it as placeholders are added or replaced.
 | Joe on Dad's back | `Character.carryOnBack` | Joe placed on Dad's back | Piggyback pose |
 | Ground shake | `OutsideHouseScene.js` (`groundShake`) | Camera shake only | Rumble sound |
 
-## Scene 3: the shed (not built)
+## Scene 3: the shed
 
-A "Scene 3, coming soon" card (`TitleCardScene.js`) stands in for the whole scene.
-
-Art now exported (not used yet): the shed backdrop (`scenes/shed`, drawn area 1152x720 of a
-1152x796 canvas), the shovel (`items/shovel`) and the safe (`items/safe`: body + dial).
-Still not drawn: the garden, the other things Mum throws out of the shed, and Mum taking off
-(the activated jetpack exists).
+| What | Where | Placeholder right now | Needs |
+|---|---|---|---|
+| Garden | `ShedScene.js` (`dig`) | Mum digs in the open snow left of the shed | Garden art |
+| Hole and dirt pile | `ShedScene.js` (`drawHole`, `drawPile`) | Brown shapes drawn in code, growing as she digs | Hole/dirt art |
+| Junk thrown out of the shed | `ShedScene.js` (`throwJunk`) | The pan, plus a crate, tire and bucket drawn in code | Junk art (and the shed shaking/rummaging) |
+| Shed door swinging open | `ShedScene.js` (`swingDoor`) | The door art squashed around its hinge, tinted darker for its back | Optional: open-door art |
+| Mum inside the shed | `ShedScene.js` (`story`) | She steps into the doorway; the door rattles, then she throws the junk out | Optional: rummaging animation or sound |
+| Rusty shovel | `ShedScene.js` (`holdShovel`) | The shovel art (not rusty), tucked between Mum's body and wing | Optional: rusty shovel art, holding pose |
+| Digging | `ShedScene.js` (`dig`) | The shovel tilts and dips; dirt clods drawn in code | Optional: digging animation |
+| Open safe | `systems/Safe.js` | The front art squashed around its hinge as the door, a darker copy as the shell, and a dark box drawn in code as the inside | Open-safe art (door, inside) |
+| Nested safes | `ShedScene.js` (`popOutSafe`) | The same safe art at smaller sizes | Optional |
+| Jetpack in the smallest safe | `ShedScene.js` (`popOutJetpack`) | The jetpack art growing from tiny to full size | Optional |
 
 ## Scene 4: Mum and Dad go into the portal
 
@@ -50,6 +56,11 @@ Art now exported (not used yet): the level (`scenes/jellyfish-central`, 7130x441
 background, blue-portal, cage-back, props, walls, fire, cage-spit, door), plus the pan
 (`items/pan`), egg yolk (`items/egg-yolk`) and dead Dad (`characters/dead-dad`). The level is
 wider than some GPUs' largest texture (often 4096px), so it'll need splitting or scaling to load.
+
+## The Lair (not built)
+
+Art exported, not used yet: `scenes/the-lair` (1169x796, layers: background, green-portal, walls),
+a purple cave with the green portal on its left.
 
 ## Everywhere
 

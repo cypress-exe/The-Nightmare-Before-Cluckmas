@@ -16,11 +16,18 @@ export class Preloader extends Phaser.Scene {
         this.load.image("outside-house", "scenes/outside-house/outside-house.png");
         this.load.image("outside-house-lights", "scenes/outside-house/layers/tree-lights.png");
         this.load.image("inside-house", "scenes/inside-house/inside-house.png");
+        this.load.image("shed-wall", "scenes/shed/layers/scene.png");
+        this.load.image("shed-inside", "scenes/shed/layers/inside.png");
+        this.load.image("shed-door", "scenes/shed/layers/door.png");
 
         // Portals and items
         this.load.image("sky-portal", "portals/sky-portal/sky-portal.png");
         this.load.image("jetpack-body", "items/activated-jetpack/parts/jetpack.png");
         this.load.image("jetpack-flames", "items/activated-jetpack/parts/flames.png");
+        this.load.image("shovel", "items/shovel/shovel.png");
+        this.load.image("safe-body", "items/safe/parts/body.png");
+        this.load.image("safe-dial", "items/safe/parts/dial.png");
+        this.load.image("pan", "items/pan/pan.png");
 
         // Characters: load each parts.json, then every part image it lists (as "<character>-<part>")
         for (const key of Object.keys(CHARACTERS)) {
