@@ -32,9 +32,11 @@ export class Preloader extends Phaser.Scene {
         this.load.image("safe-dial", "items/safe/parts/dial.png");
         this.load.image("pan", "items/pan/pan.png");
 
-        // Characters: load each parts.json, then every part image it lists (as "<character>-<part>")
+        // Characters: load each parts.json, then every part image it lists (as "<character>-<part>"),
+        // plus the whole character in one image for the credits (as "<character>-portrait")
         for (const key of Object.keys(CHARACTERS)) {
             this.load.json(`${key}-parts`, `characters/${key}/parts.json`);
+            this.load.image(`${key}-portrait`, `characters/${key}/${key}.png`);
         }
         this.load.on(Phaser.Loader.Events.FILE_COMPLETE, (key, type, data) => {
             if (type !== "json" || !key.endsWith("-parts")) return;

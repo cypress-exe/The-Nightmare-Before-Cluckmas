@@ -9,6 +9,7 @@ import { TitleCardScene } from "./scenes/TitleCardScene";
 import { PortalScene } from "./scenes/PortalScene";
 import { JellyfishCentralScene } from "./scenes/JellyfishCentralScene";
 import { JellyMamaScene } from "./scenes/JellyMamaScene";
+import { EndingScene } from "./scenes/EndingScene";
 import { UIScene } from "./scenes/UIScene";
 import { jumpToScene } from "./scenes/sceneJump";
 import { VIEW_WIDTH, VIEW_HEIGHT, RENDER_SCALE } from "./view";
@@ -45,6 +46,7 @@ const config = {
         PortalScene,
         JellyfishCentralScene,
         JellyMamaScene,
+        EndingScene,
         CreditsScene,
         UIScene, // keep last: it draws on top of the other scenes
     ]
@@ -53,11 +55,13 @@ const config = {
 const game = new Game(config);
 
 // Press F anywhere to toggle true (browser) fullscreen. Esc also exits.
-// Number keys jump to that story scene (see scenes/sceneJump.js).
+// Number keys jump to that story scene, Shift + number to its other version (see scenes/sceneJump.js).
+// (event.code, not event.key, so Shift+9 is still 9 rather than "(".)
 window.addEventListener("keydown", (event) => {
+    const digit = /^Digit([0-9])$/.exec(event.code);
     if (event.key === "f" || event.key === "F") {
         game.scale.toggleFullscreen();
-    } else if (/^[0-9]$/.test(event.key) && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
-        jumpToScene(game, Number(event.key));
+    } else if (digit && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
+        jumpToScene(game, Number(digit[1]), { shift: event.shiftKey });
     }
 });
