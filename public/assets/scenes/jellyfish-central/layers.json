@@ -56,6 +56,16 @@
             ]
         },
         {
+            "name": "throne-wires",
+            "file": "layers/throne-wires.png",
+            "bbox": [
+                1038,
+                1921,
+                1182,
+                2972
+            ]
+        },
+        {
             "name": "fire",
             "file": "layers/fire.png",
             "bbox": [
@@ -83,6 +93,16 @@
                 2824,
                 4732,
                 3666
+            ]
+        },
+        {
+            "name": "shelf-items",
+            "file": "layers/shelf-items.png",
+            "bbox": [
+                4258,
+                2860,
+                4715,
+                3656
             ]
         }
     ]

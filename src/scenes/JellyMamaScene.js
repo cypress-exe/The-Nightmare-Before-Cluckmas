@@ -88,8 +88,11 @@ export class JellyMamaScene extends Scene {
         this.hint.hide();
         await this.cs.play(() => this.intoPortal(this.cast.dad));
         this.controller.setEnabled(false);
-        this.cameras.main.flash(900, 255, 255, 255);
-        // TODO: Scene 8, the fight with Jelly Papa (back in Jellyfish Central). Not built yet.
+        // Back out of the green portal in Jellyfish Central, for Scene 8 (Papa). Having talked to
+        // Jelly Mama is what saves Mum there (Ending 3).
+        this.cameras.main.fadeOut(700, 255, 255, 255);
+        await new Promise((resolve) => this.cameras.main.once("camerafadeoutcomplete", resolve));
+        this.scene.start("JellyfishCentralScene", { from: "portal", metMama: true });
     }
 
     // The green portal, cut out of its layer so it can move, with a glowing copy that pulses
