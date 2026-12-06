@@ -3,7 +3,7 @@ import { textStyle } from "../fonts";
 import { RENDER_SCALE } from "../view";
 import { art, artPoint, FULL_FUEL, BASEMENT } from "./jellyfishLayout";
 
-const ZAP_LINE = "Ouch, I need to get over 'em. Well, not without more fuel, I'm not.";
+const ZAP_LINE = "Ouch! Maybe instead of going through them, I can go over them.";
 const GUARD_TOUCH = 0.7;        // how much of a guard's box counts for touching (the dome, not the wisps)
 const CAVE_COLOR = 0xa349a4;    // the background behind the green portal (covers it while it's shut)
 const LADDER_HINT = "Climb with W / ↑  (S / ↓ to climb down)";
@@ -176,7 +176,7 @@ export class Basement {
         const scene = this.scene;
         const dad = scene.cast.dad;
         this.invulnerableUntil = scene.time.now + 1200;
-        scene.controller.knockback(Math.sign(dad.x - guard.x) || 1, { lift: 320, duration: 420 });
+        scene.controller.knockback(Math.sign((dad.x - guard.x) || 1) * 2, { lift: 320, duration: 420 });
         scene.cameras.main.shake(220, 0.006);
         // A flash on Dad and a spark where they touched
         dad.rig.list.forEach((part) => part.setTintFill?.(0xfff6b0));

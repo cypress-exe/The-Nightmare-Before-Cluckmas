@@ -95,7 +95,7 @@ export const BASEMENT = {
     // The guards: a block of jellyfish hovering in the chamber, feet at these heights (every other
     // row shifted left by stagger). Right of them there's room to fly straight up before crossing;
     // above them, room to fly under the fire floor (mind the bump hanging from it at x 2840-2970).
-    guards: { columns: [2300, 2700, 3100, 3450], rows: [4300, 4030, 3760], stagger: -90 },
+    guards: { columns: [2300, 2700, 3100, 3450], rows: [4165, 4030, 3895], stagger: -90 },
     guardLight: { x: 2900, y: 3700 },
     pastGuards: 2150,                   // left of this (with a full tank), he's got over them
     // The green portal to Jelly Mama, on the shelf left of the guards
