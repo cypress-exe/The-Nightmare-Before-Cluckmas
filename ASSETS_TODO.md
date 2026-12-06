@@ -112,6 +112,18 @@ light-blocking come from the walls layer (`solid.png`).
 | Jelly Mama's mini-game | `JellyMamaScene.js` (`miniGameCard`) | A "Coming soon" card | The mini-game itself (not designed yet) |
 | Coming back out | `JellyMamaScene.js` (`leave`) | A white fade, then back to the green portal in Jellyfish Central (Scene 8) | Optional |
 
+## Scene 9: the ending and the credits
+
+| What | Where | Placeholder right now | Needs |
+|---|---|---|---|
+| Sunset and nightfall | `EndingScene.js` (`sunsetTexture`, `night`) | A gradient and a dark layer multiplied over the outside-house art | Optional: sunset sky / night layers |
+| Christmas morning | `EndingScene.js` (`story`) | The normal outside-house art, still snowing | Optional: morning variant |
+| Looking sad | `EndingScene.js` (`slump`) | The whole rig tilts and squashes a little | Optional: sad faces / poses |
+| The portal closing | `EndingScene.js` (`closePortal`) | The portal shrinks away | Optional |
+| Coming out of the portal | `EndingScene.js` (`comeHome`) | Dad flies down with Mum held beside him | Scene 8 decides who's there (`{ ending: 3 }` or `2`) |
+| Cast portraits | `CreditsScene.js` (`CAST`) | Each character's whole art (`characters/<key>/<key>.png`) | Add any new characters (e.g. from Scenes 5-6) to `CAST` |
+| Credits music | `sounds/music/roll_credits.mp3` | Trimmed to 1:55 (two repeats of the main theme cut out; the original is in git history) | Done |
+
 ## Everywhere
 
 | What | Placeholder right now | Needs |

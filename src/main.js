@@ -9,6 +9,7 @@ import { TitleCardScene } from "./scenes/TitleCardScene";
 import { PortalScene } from "./scenes/PortalScene";
 import { JellyfishCentralScene } from "./scenes/JellyfishCentralScene";
 import { JellyMamaScene } from "./scenes/JellyMamaScene";
+import { EndingScene } from "./scenes/EndingScene";
 import { UIScene } from "./scenes/UIScene";
 import { jumpToScene } from "./scenes/sceneJump";
 import { VIEW_WIDTH, VIEW_HEIGHT, RENDER_SCALE } from "./view";
@@ -45,6 +46,7 @@ const config = {
         PortalScene,
         JellyfishCentralScene,
         JellyMamaScene,
+        EndingScene,
         CreditsScene,
         UIScene, // keep last: it draws on top of the other scenes
     ]

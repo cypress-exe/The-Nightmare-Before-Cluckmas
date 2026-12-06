@@ -5,6 +5,8 @@
 //   7  Jelly Mama (scene 7.1)    Shift+7  scene 7: the basement, just after the drop
 //   8  scene 8: back through the green portal, having talked to Jelly Mama (heads for Ending 3)
 //                          Shift+8  scene 8, having skipped Jelly Mama (heads for Ending 2)
+//   9  the ending: Dad and Mum come home (Ending 3)
+//                          Shift+9  the ending: Dad comes home alone (Ending 2)
 
 const STORY_SCENES = {
     1: ["InsideHouseScene"],
@@ -15,12 +17,14 @@ const STORY_SCENES = {
     6: ["JellyfishCentralScene", { from: "hallway" }],
     7: ["JellyMamaScene"],
     8: ["JellyfishCentralScene", { from: "portal", metMama: true }],
+    9: ["EndingScene", { ending: 3 }],
 };
 
 // Shift + number: another version of that scene
 const OTHER_VERSIONS = {
     7: ["JellyfishCentralScene", { from: "basement" }],
     8: ["JellyfishCentralScene", { from: "portal", metMama: false }],
+    9: ["EndingScene", { ending: 2 }],
 };
 
 export function jumpToScene(game, number, { shift = false } = {}) {
