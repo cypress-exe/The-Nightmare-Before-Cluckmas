@@ -22,4 +22,15 @@ export class Hint {
     hide() {
         this.scene.tweens.add({ targets: this.text, alpha: 0, duration: 300 });
     }
+
+    setText(text) {
+        this.text.setText(text);
+        return this;
+    }
+
+    // For a hint made on another scene (e.g. the UI overlay): remove it when you're done
+    destroy() {
+        this.scene.tweens.killTweensOf(this.text);
+        this.text.destroy();
+    }
 }

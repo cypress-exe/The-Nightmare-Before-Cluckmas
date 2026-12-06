@@ -7,10 +7,12 @@ import { VIEW_WIDTH } from "../view";
 //   const controller = new PlayerController(this, dad, { minX: 60, maxX: 900 });
 //   controller.addInteraction({ x: 820, label: "Go outside", onInteract: () => ... });
 //
-// Controls: ← → or A D to walk. E / Space / Enter interacts when a prompt shows.
+// Controls: ← → or A D to walk. E / Space / Enter interacts when a prompt shows
+// (interactKeys changes which keys interact).
+// An interaction can also have a y (and yRange, default 60) for levels with more than one floor.
 // Disabled automatically while a Cutscene plays.
 export class PlayerController {
-    constructor(scene, character, { minX = 40, maxX = VIEW_WIDTH - 40 } = {}) {
+    constructor(scene, character, { minX = 40, maxX = VIEW_WIDTH - 40, interactKeys = ["e", "space", "enter"] } = {}) {
         this.scene = scene;
         this.character = character;
         this.minX = minX;
@@ -24,7 +26,7 @@ export class PlayerController {
             left: K.LEFT, right: K.RIGHT, a: K.A, d: K.D,
             e: K.E, space: K.SPACE, enter: K.ENTER,
         });
-        for (const name of ["e", "space", "enter"]) {
+        for (const name of interactKeys) {
             this.keys[name].on("down", () => this.interact());
         }
 
@@ -75,12 +77,17 @@ export class PlayerController {
         if ((direction < 0 && c.x <= this.minX) || (direction > 0 && c.x >= this.maxX)) direction = 0;
         c.step(direction, delta);
         c.x = Math.min(this.maxX, Math.max(this.minX, c.x));
+        this.updateInteractions();
+    }
 
-        // Nearest interaction in range
+    // Shows the prompt for the nearest interaction in range
+    updateInteractions() {
+        const c = this.character;
         let nearest = null;
         for (const i of this.interactions) {
             const d = Math.abs(i.x - c.x);
-            if (d <= i.range && (!nearest || d < Math.abs(nearest.x - c.x))) nearest = i;
+            const level = i.y === undefined || Math.abs(i.y - c.y) <= (i.yRange ?? 60);
+            if (level && d <= i.range && (!nearest || d < Math.abs(nearest.x - c.x))) nearest = i;
         }
         this.current = nearest;
         this.prompt.setVisible(!!nearest);

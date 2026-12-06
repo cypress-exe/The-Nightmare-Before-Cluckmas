@@ -28,7 +28,7 @@ const CREATORS = [
     {
         name: "Caleigh Catanese",
         role: "Art",
-        about: "Used MS Paint to draw every echaracter, sprite, and background by hand.",
+        about: "Used MS Paint to draw every character, sprite, and background by hand.",
     },
     {
         name: "Dirk Thayer",
@@ -72,6 +72,8 @@ export class CreditsScene extends Scene {
         super("CreditsScene");
     }
 
+    // data.ending: which ending the player reached (1 = the stupid death, 2 = without Mum,
+    // 3 = with Mum), or undefined when opened from the menu. Shown as "(End of ending N/3)".
     init(data) {
         setupCamera(this);
         this.ending = data?.ending ?? null;

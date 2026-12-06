@@ -15,9 +15,16 @@
 # For each scene it writes, to public/assets/scenes/<name>/:
 #   <name>.png        the whole scene
 #   layers/<layer>.png and layers.json (full-size layers, back to front)
+# Scenes listed in TILED_SCENES (too big for one GPU texture) also get:
+#   tiles/<layer>-<col>-<row>.png  each layer cropped to its drawing, scaled down, cut into tiles
+#   tiles.json                     where each tile goes, in full-size art pixels
+#   solid.png                      the walls as a small mask (one pixel per cell, white = solid),
+#                                  used by the game for collision and for blocking light
+# (Tiled export and solid mask added by Anthropic Claude-Opus-5.5 via Claude Code.)
 #
 # Usage (from the repo root; needs Pillow: `pip install pillow` or `pacman -S python-pillow`):
-#   python3 tools/export_paint.py
+#   python3 tools/export_paint.py                         # everything
+#   python3 tools/export_paint.py Jellyfish_Central Dad   # only these
 #
 # When you add a layer in the paint app, add its name to the lists below (in layer order).
 
@@ -27,7 +34,7 @@ import sys
 import zlib
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "art-source"
@@ -78,6 +85,17 @@ SCENES = {
     # walls: cave walls, plus the throne, green portal and torches
     # cage-spit: the hanging cage's bars and the spit over the fire
     "Jellyfish_Central": ["background", "blue-portal", "cage-back", "props", "walls", "fire", "cage-spit", "door"],
+}
+# Scenes too big to load as one texture (many GPUs top out at 4096px):
+#   scale   how much to shrink the art before cutting it into tiles
+#   tile    largest tile size, in pixels
+#   solid   which layer's pixels of which colour are walls, and the mask's cell size in art pixels
+TILED_SCENES = {
+    "Jellyfish_Central": {
+        "scale": 0.5,
+        "tile": 2048,
+        "solid": {"layer": "walls", "rgb": (88, 19, 94), "tolerance": 30, "cell": 8},
+    },
 }
 # art-source/<folder> -> name list, exported to public/assets/<folder in lowercase>/
 OBJECTS = {"Characters": CHARACTERS, "Items": ITEMS, "Portals": PORTALS}
@@ -384,11 +402,85 @@ def export_scene(name, spec):
     whole.save(out / f"{slug(name)}.png", optimize=True)
     write_json(out / "layers.json", manifest)
     print(f"Scenes/{name}: {canvas[0]}x{canvas[1]}, layers: {', '.join(p for p, _ in parts)}")
+    if name in TILED_SCENES:
+        export_tiles(out, canvas, parts, TILED_SCENES[name])
+
+
+def flat_color(img):
+    """The (r, g, b, a) of a layer that is one solid colour everywhere, else None."""
+    colors = img.getcolors(1)
+    return colors[0][1] if colors else None
+
+
+def export_tiles(out, canvas, parts, settings):
+    scale, tile = settings["scale"], settings["tile"]
+    tiles_dir = out / "tiles"
+    tiles_dir.mkdir(exist_ok=True)
+    for old in tiles_dir.glob("*.png"):
+        old.unlink()
+    span = round(tile / scale)  # one tile's size in full-size art pixels
+    manifest = {"size": list(canvas), "scale": scale, "layers": []}
+    for layer, img in parts:
+        bbox = img.getbbox() or (0, 0, 0, 0)
+        entry = {"name": layer, "bbox": list(bbox), "tiles": []}
+        color = flat_color(img)
+        if color:
+            # One flat colour (e.g. the background): the game fills a rectangle instead
+            entry["color"] = "#%02x%02x%02x" % color[:3]
+            manifest["layers"].append(entry)
+            continue
+        x0, y0, x1, y1 = bbox
+        for row, ty in enumerate(range(y0, y1, span)):
+            for col, tx in enumerate(range(x0, x1, span)):
+                box = (tx, ty, min(tx + span, x1), min(ty + span, y1))
+                piece = img.crop(box)
+                if not piece.getbbox():
+                    continue
+                size = (max(1, round(piece.width * scale)), max(1, round(piece.height * scale)))
+                file = f"tiles/{layer}-{col}-{row}.png"
+                piece.resize(size, Image.LANCZOS).save(out / file, optimize=True)
+                entry["tiles"].append({"file": file, "x": box[0], "y": box[1],
+                                       "w": box[2] - box[0], "h": box[3] - box[1]})
+        manifest["layers"].append(entry)
+
+    solid = settings["solid"]
+    manifest["cell"] = solid["cell"]
+    write_solid_mask(dict(parts)[solid["layer"]], solid, out / "solid.png")
+    write_json(out / "tiles.json", manifest)
+    count = sum(len(entry["tiles"]) for entry in manifest["layers"])
+    print(f"  {count} tiles at {scale}x, plus solid.png")
+
+
+def write_solid_mask(walls, solid, path):
+    """One pixel per cell: white where more than half the cell is the wall colour."""
+    r0, g0, b0 = solid["rgb"]
+    tol, cell = solid["tolerance"], solid["cell"]
+    r, g, b, a = walls.split()
+    near = lambda band, c: band.point(lambda v: 255 if abs(v - c) < tol else 0)
+    mask = near(r, r0)
+    for band in (near(g, g0), near(b, b0), a.point(lambda v: 255 if v > 128 else 0)):
+        mask = ImageChops.multiply(mask, band)
+    cols, rows = -(-walls.width // cell), -(-walls.height // cell)
+    padded = Image.new("L", (cols * cell, rows * cell), 0)
+    padded.paste(mask, (0, 0))
+    # BOX averages each cell: more than half wall -> solid
+    small = padded.resize((cols, rows), Image.BOX).point(lambda v: 255 if v > 127 else 0)
+    # Drop little bits of wall colour that aren't walls (e.g. the throne's outline), so they don't
+    # block light or trip Dad up
+    as_rgba = Image.merge("RGBA", (small, small, small, small))
+    small = drop_specks(as_rgba, max_pixels=solid.get("min_cells", 60)).getchannel("A")
+    small.save(path, optimize=True)
 
 
 if __name__ == "__main__":
+    only = set(sys.argv[1:])
+    known = set(SCENES) | {n for objects in OBJECTS.values() for n in objects}
+    if only - known:
+        sys.exit(f"Unknown: {', '.join(sorted(only - known))}. Known: {', '.join(sorted(known))}")
     for category, objects in OBJECTS.items():
         for name, spec in objects.items():
-            export_object(category, name, spec)
+            if not only or name in only:
+                export_object(category, name, spec)
     for name, spec in SCENES.items():
-        export_scene(name, spec)
+        if not only or name in only:
+            export_scene(name, spec)

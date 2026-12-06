@@ -7,6 +7,7 @@ import { OutsideHouseScene } from "./scenes/OutsideHouseScene";
 import { ShedScene } from "./scenes/ShedScene";
 import { TitleCardScene } from "./scenes/TitleCardScene";
 import { PortalScene } from "./scenes/PortalScene";
+import { JellyfishCentralScene } from "./scenes/JellyfishCentralScene";
 import { JellyMamaScene } from "./scenes/JellyMamaScene";
 import { EndingScene } from "./scenes/EndingScene";
 import { UIScene } from "./scenes/UIScene";
@@ -43,6 +44,7 @@ const config = {
         ShedScene,
         TitleCardScene,
         PortalScene,
+        JellyfishCentralScene,
         JellyMamaScene,
         EndingScene,
         CreditsScene,
@@ -62,4 +64,4 @@ window.addEventListener("keydown", (event) => {
     } else if (digit && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
         jumpToScene(game, Number(digit[1]), { shift: event.shiftKey });
     }
-});
+});
