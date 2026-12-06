@@ -42,7 +42,8 @@ export class Cutscene {
     // A spoken line. A speaker who isn't in the cast (e.g. the photographer) is just a voice.
     // Several speakers at once: cs.say(["dad", "joe"], "...") shows "Dad & Joe:" in the first one's color.
     // Options: autoAdvance: ms  continue by itself this long after the line finishes typing
-    async say(speaker, text, { autoAdvance = null } = {}) {
+    //          voice: "computer" / "robotic"  special lettering (see VOICE_STYLES in Dialogue.js)
+    async say(speaker, text, { autoAdvance = null, voice = null } = {}) {
         const keys = [].concat(speaker);
         const infos = keys.map(speakerInfo);
         const name = infos.map((info) => info.name).join(" & ");
@@ -50,9 +51,22 @@ export class Cutscene {
         const characters = keys.map((key) => this.cast[key]).filter(Boolean);
         characters.forEach((c) => c.setSpeaking(true));
         try {
-            await this.ui.dialogue.say({ name, color, text, autoAdvance });
+            await this.ui.dialogue.say({ name, color, text, autoAdvance, voice });
         } finally {
             characters.forEach((c) => c.setSpeaking(false));
+        }
+    }
+
+    // The player picks what the speaker says next. Resolves with the index of the chosen option.
+    //   const picked = await cs.choose("dad", ["What are you?", "What is this place?"]);
+    async choose(speaker, options) {
+        const { name, color } = speakerInfo(speaker);
+        const character = this.cast[speaker];
+        character?.setSpeaking(true);
+        try {
+            return await this.ui.dialogue.choose({ name, color, options });
+        } finally {
+            character?.setSpeaking(false);
         }
     }
 

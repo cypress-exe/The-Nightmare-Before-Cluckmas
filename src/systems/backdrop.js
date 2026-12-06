@@ -1,4 +1,4 @@
-import { BlendModes } from "phaser";
+import { BlendModes, Geom } from "phaser";
 import { VIEW_WIDTH, VIEW_HEIGHT } from "../view";
 import { addSnow } from "./snow";
 
@@ -20,6 +20,14 @@ export function addBackdrop(scene, key, { mirrorEdges = false } = {}) {
         }
     }
     return image;
+}
+
+// A rectangle given in a backdrop's art pixels (e.g. from a layers.json bbox), in view pixels
+export function artRect(backdrop, { x, y, width, height }) {
+    const s = backdrop.scaleX;
+    const left = backdrop.x - backdrop.displayWidth * backdrop.originX;
+    const top = backdrop.y - backdrop.displayHeight * backdrop.originY;
+    return new Geom.Rectangle(left + x * s, top + y * s, width * s, height * s);
 }
 
 // The snowy street outside the family's house (Scenes 1, 2 and 4): backdrop, twinkling tree lights

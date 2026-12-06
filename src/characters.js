@@ -6,7 +6,7 @@ export const CHARACTERS = {
     mum: { name: "Mum", color: "#ffd23f" },
     joe: { name: "Joe", color: "#8f9bff" },
     jane: { name: "Jane", color: "#efe3b0" },
-    mama: { name: "Mama", color: "#c9bff0" },
+    mama: { name: "Jelly Mama", color: "#c9bff0" },
     papa: { name: "Papa", color: "#9ad8ec" },
     drone: { name: "Drone", color: "#ffb35a" },
 };

@@ -7,6 +7,7 @@ import { OutsideHouseScene } from "./scenes/OutsideHouseScene";
 import { ShedScene } from "./scenes/ShedScene";
 import { TitleCardScene } from "./scenes/TitleCardScene";
 import { PortalScene } from "./scenes/PortalScene";
+import { JellyMamaScene } from "./scenes/JellyMamaScene";
 import { UIScene } from "./scenes/UIScene";
 import { jumpToScene } from "./scenes/sceneJump";
 import { VIEW_WIDTH, VIEW_HEIGHT, RENDER_SCALE } from "./view";
@@ -41,6 +42,7 @@ const config = {
         ShedScene,
         TitleCardScene,
         PortalScene,
+        JellyMamaScene,
         CreditsScene,
         UIScene, // keep last: it draws on top of the other scenes
     ]

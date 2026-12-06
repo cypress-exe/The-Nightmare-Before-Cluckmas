@@ -48,7 +48,8 @@ CHARACTERS = {
     "Joe": ["leg-back", "body", "face",
             {"split": "y", "at": 396, "parts": ["hat", "leg-front"]}, None],
     "Jane": ["shell", "spots"],
-    "Mama": ["frame", "text-panel", "screen", "face"],
+    # Jelly Mama's faces for her moods (the plain "face" is neutral)
+    "Mama": ["frame", "text-panel", "screen", "face", "face-displeased", "face-sad", "face-sympathetic"],
     "Papa": ["body", "face"],
     "Drone": ["body", "face"],
     "Dead_Dad": [{"name": "body", "remove_white_bg": True}],

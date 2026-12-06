@@ -1,12 +1,14 @@
 // Number keys jump straight to a story scene (handy for testing and demos):
 //   1  inside the house          3  the shed
 //   2  the invasion              4  Mum and Dad go into the portal
+//   7  Jelly Mama (scene 7.1)
 
 const STORY_SCENES = {
     1: ["InsideHouseScene"],
     2: ["OutsideHouseScene", { from: "invasion" }],
     3: ["ShedScene"],
     4: ["PortalScene"],
+    7: ["JellyMamaScene"],
 };
 
 export function jumpToScene(game, number) {
