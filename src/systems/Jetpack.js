@@ -81,7 +81,9 @@ export class Jetpack extends GameObjects.Container {
 
         // Sounds
         if (on) {
-            this.thrustSound ??= this.scene.sound.add("jetpack_fire", { loop: true, volume: 0.8 });
+            this.thrustSound ??= this.scene.sound.add(
+                "jetpack_fire", { loop: true, volume: 0.4 }
+            );
             if (!this.thrustSound.isPlaying) {
                 // Don't restart if already running
                 this.thrustSound.play();
