@@ -310,7 +310,7 @@ export class PapaFight {
                 offsetY: 30,
                 yRange: 90,
                 range: 50,
-                label: "Cut the wire",
+                label: "Cut the connection",
                 when: () => this.stage === "fight" && scene.swarm.wired.has(drone),
                 onInteract: () => this.cutWire(drone),
             }));
