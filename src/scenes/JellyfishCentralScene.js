@@ -386,7 +386,7 @@ export class JellyfishCentralScene extends Scene {
     updateFallPrompt() {
         const c = this.controller;
         // (Only while a hard landing can kill him: Scenes 5 and 6)
-        const falling = c.deadly && c.enabled && !c.body.onGround && c.body.vy > 250 && !c.thrusting;
+        const falling = c.deadly && c.enabled && !c.body.onGround && c.body.vy > 500 && !c.thrusting;
         const target = falling ? 1 : 0;
         const prompt = this.fallPrompt;
         prompt.setAlpha(prompt.alpha + (target - prompt.alpha) * (falling ? 0.35 : 0.2));
