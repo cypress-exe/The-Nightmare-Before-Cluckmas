@@ -126,6 +126,9 @@ export class PortalScene extends Scene {
         this.jetpack.ignite(true, 1.6);
         await this.cs.wait(200);
         await this.portal.swallow([character], { duration: 650 });
+
+        // The end of this section of the game, stop the music.
+        this.events.once("shutdown", () => this.sound.stopByKey("town-and-title"));
     }
 
     // Drops out through the portal, tumbling in an arc, and lands with a little bounce

@@ -24,6 +24,9 @@ export class InsideHouseScene extends Scene {
     }
 
     async create() {
+        //Start playing the 'town-and-title' music for this section of the game.
+        this.sound.play("town-and-title", { loop: true, volume: 0.25 });
+
         addBackdrop(this, "inside-house");
 
         const dad = new Character(this, "dad", 190, FLOOR_Y, { height: 120 });

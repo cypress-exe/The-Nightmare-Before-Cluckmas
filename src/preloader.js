@@ -45,6 +45,8 @@ export class Preloader extends Phaser.Scene {
         });
 
         // Music
+        this.load.audio("town-and-title", "sounds/music/town_and_title_screen.mp3");
+        this.load.audio("jellyfish-central", "sounds/music/jellyfish_central.mp3");
         this.load.audio("credits-music", "sounds/music/roll_credits.mp3");
 
         // Event to update the loading bar
