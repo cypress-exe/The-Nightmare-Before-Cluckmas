@@ -18,6 +18,7 @@ body {
 }
 
 #app {
+    position: relative;
     overflow: hidden;
     display: flex;
     justify-content: center;
@@ -36,4 +37,58 @@ body {
     src:
         url("/assets/fonts/Tapestry-Regular.ttf")
         format("truetype")
+}
+
+/* Jelly Mama's mini-game (src/systems/MiniGame.js): a whole page in a frame over the game */
+.minigame {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    background: #0b1d2e;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.minigame.shown {
+    opacity: 1;
+}
+.minigame-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 14px;
+    background: #07060b;
+    border-bottom: 2px solid #e9b949;
+    font-family: "Special Elite", monospace;
+}
+.minigame-title {
+    color: #e9b949;
+    font-size: 18px;
+}
+.minigame-back {
+    font: inherit;
+    font-size: 15px;
+    color: #f4ecd8;
+    background: #c8102e;
+    border: 0;
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+}
+.minigame-back:hover {
+    background: #e0213f;
+}
+.minigame-back kbd {
+    margin-left: 6px;
+    padding: 0 5px;
+    border: 1px solid rgba(244, 236, 216, 0.6);
+    border-radius: 4px;
+    font-size: 12px;
+}
+.minigame-frame {
+    flex: 1;
+    width: 100%;
+    border: 0;
 }

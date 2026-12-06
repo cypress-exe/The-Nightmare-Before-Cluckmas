@@ -21,6 +21,7 @@ export const SOUNDS = {
     // Music
     "town-and-title": { file: "music/town_and_title_screen.mp3", volume: 0.35 },
     "jellyfish-central": { file: "music/jellyfish_central.mp3", volume: 0.35 },
+    "minigame-music": { file: "music/yay_benny_boy_song.mp3", volume: 0.45 },   // over Jelly Mama's mini-game
     // The credits song, two versions. The long one (2:20) starts in Scene 9 and carries on into the
     // credits; the short one (1:55, one more repeat of the theme cut) is for credits that start cold
     // (the stupid death, or from the menu).

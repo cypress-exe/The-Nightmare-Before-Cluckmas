@@ -109,7 +109,7 @@ light-blocking come from the walls layer (`solid.png`).
 | Cables from the ceiling | `JellyMamaScene.js` (`drawCables`) | Dark curves drawn in code | Optional: cable art |
 | Dad coming out of / going into the portal | `JellyMamaScene.js` (`tumbleOut`, `intoPortal`) | Dad spinning and growing / shrinking | Optional |
 | The portal coming down to the floor | `JellyMamaScene.js` (`lowerPortal`) | The portal layer slides down (my idea: Mama's override) | Optional |
-| Jelly Mama's mini-game | `JellyMamaScene.js` (`miniGameCard`) | A "Coming soon" card | The mini-game itself (not designed yet) |
+| Jelly Mama's mini-game | `JellyMamaScene.js` (`miniGame`), `systems/MiniGame.js` | `Christmas_Jellyfish_vs_Benny_Boy_Game.html` in a frame over the game (Esc or the bar's button comes back), with `yay_benny_boy_song` over it | Done |
 | Coming back out | `JellyMamaScene.js` (`leave`) | A white fade, then back to the green portal in Jellyfish Central (Scene 8) | Optional |
 
 ## Scene 9: the ending and the credits
@@ -131,4 +131,4 @@ light-blocking come from the walls layer (`solid.png`).
 | Walking | Legs swing (Character.js); egg and drones bob/waddle | Optional: walk cycles |
 | Speaking marker | Triangle drawn in code | Optional: speech marker art |
 | Sound effects | Every file in `sounds/sfx` is wired up except `clock_ticking_*`, `digging_full`, `generic_click` and `pause`. The list and mix volumes are in `systems/audio.js`; run `tools/normalize-audio.sh` after adding or replacing a file | Optional: the splat, the zap, Mum's cluck |
-| Music in the story scenes | `town_and_title_screen` (Scenes 1-4), `jellyfish_central` (Scenes 5-8, carrying on through the lair in 7.1; if Scene 8 starts without it, it fades in under the reveal), the credits song (Scene 9 and the credits). `yay_benny_boy_song.mp3` is for Jelly Mama's mini-game (not built yet) | Optional: menu music |
+| Music in the story scenes | `town_and_title_screen` (Scenes 1-4), `jellyfish_central` (Scenes 5-8, carrying on through the lair in 7.1; if Scene 8 starts without it, it fades in under the reveal), the credits song (Scene 9 and the credits). `yay_benny_boy_song` over Jelly Mama's mini-game | Optional: menu music |
