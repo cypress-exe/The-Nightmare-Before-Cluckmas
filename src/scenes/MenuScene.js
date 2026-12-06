@@ -69,7 +69,7 @@ export class MenuScene extends Scene {
         this.add.text(
             width / 2,
             height - 22,
-            "F  fullscreen      1–7, 9  jump to a scene",
+            "F  fullscreen",
             textStyle(16, { color: COLORS.mist, strokeThickness: 3 })
         ).setOrigin(0.5, 1);
 
