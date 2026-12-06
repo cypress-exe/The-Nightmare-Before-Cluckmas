@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:,">
+<title>Christmas Jellyfish vs Benny Boy Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Quicksand:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1d2e; --panel:#102a3f; --panel2:#16344d; --ink:#fff7e6; --muted:#c7d8e2;
+  --red:#e63946; --red2:#c1121f; --green:#2a9d5c; --green2:#1b7a44; --gold:#ffc94d; --gold2:#ffb703;
+  --pink:#ff8fab; --jelly:#ff6b9d; --cyan:#7de8e0; --card:#ffffff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Quicksand",system-ui,sans-serif}
+body{background:radial-gradient(900px 500px at 20% -10%, #1d4e5e 0%, transparent 60%), radial-gradient(800px 400px at 90% 0%, #5a1f2a 0%, transparent 55%), #0b1d2e}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 28px}
+.topbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#142433;border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px;letter-spacing:.02em;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.pill i{width:9px;height:9px;border-radius:50%;background:var(--red);display:block;box-shadow:18px 0 0 var(--gold),36px 0 0 var(--green)}
+.scorebox{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:8px 12px;border-radius:999px;font-weight:800;font-size:13px}
+.chip b{color:var(--gold);font-size:15px}
+
+/* HUD bars */
+.hud{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end;margin:6px 0 10px}
+.fighter label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;display:flex;justify-content:space-between;margin-bottom:6px}
+.bar{height:16px;background:rgba(255,255,255,.18);border-radius:999px;overflow:hidden;border:2px solid rgba(255,255,255,.85)}
+.bar i{display:block;height:100%;transition:width .25s}
+#jellyHp i{background:linear-gradient(90deg,#ff6b9d,#ffb3c6)}
+#bennyHp i{background:linear-gradient(90deg,#2a9d5c,#7bc47f)}
+.vs{width:52px;height:52px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-family:"Mountains of Christmas",cursive;font-size:22px;border:3px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.3);transform:rotate(-6deg)}
+.phase{text-align:center;font-size:12px;font-weight:800;color:var(--gold);margin-top:6px;letter-spacing:.08em;text-transform:uppercase}
+
+/* Stage */
+.stage{position:relative;background:#0e2a42;border-radius:22px;overflow:hidden;border:3px solid rgba(255,255,255,.9);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:900/560;background:#0e2a42;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;background:linear-gradient(180deg,rgba(6,20,32,.25),rgba(6,20,32,.78))}
+.overlay.hidden{display:none}
+.overlay h1{font-family:"Mountains of Christmas",cursive;font-size:clamp(38px,7vw,64px);line-height:.9;margin:0;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.overlay h1 span{color:var(--gold)}
+.overlay p{max-width:560px;color:#eaf2f5;line-height:1.5;font-weight:600;margin:12px 0 16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{border:0;cursor:pointer;border-radius:999px;padding:13px 20px;font-weight:900;font-family:inherit;font-size:15px;min-height:48px;box-shadow:0 5px 0 rgba(0,0,0,.28)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.btn-red{background:var(--red);color:white}
+.btn-green{background:var(--green);color:white}
+.btn-white{background:white;color:#132433}
+.btn-gold{background:var(--gold);color:#231600}
+.controls-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:12px}
+.controls-bar .left,.controls-bar .right{display:flex;gap:8px;flex-wrap:wrap}
+.iconbtn{background:white;color:#142433;border:0;border-radius:999px;padding:10px 14px;font-weight:800;cursor:pointer;min-height:44px}
+.iconbtn.active{background:var(--gold)}
+
+/* Mobile controls */
+.touch{position:absolute;inset:auto 0 0 0;display:none;justify-content:space-between;padding:14px;pointer-events:none}
+.touch.show{display:flex}
+.stick{width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.5);position:relative;pointer-events:auto}
+.knob{width:48px;height:48px;border-radius:50%;background:white;position:absolute;left:32px;top:32px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.firebtn{pointer-events:auto;width:84px;height:84px;border-radius:50%;border:3px solid white;background:var(--red);color:white;font-weight:900;font-size:13px;box-shadow:0 6px 0 rgba(0,0,0,.3);align-self:end}
+.dashbtn{pointer-events:auto;width:64px;height:64px;border-radius:50%;border:2px solid white;background:var(--gold);color:#231600;font-weight:900;font-size:11px;align-self:end}
+.novabtn{pointer-events:auto;width:64px;height:64px;border-radius:50%;border:2px solid white;background:#7c3aed;color:white;font-weight:900;font-size:11px;align-self:end;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.novabtn:disabled{opacity:.45}
+/* Story */
+.story-banner{position:absolute;top:52px;left:50%;transform:translateX(-50%) translateY(-8px);width:min(620px,92%);background:#fff7e6;color:#231600;border:3px solid var(--gold);border-radius:16px;padding:11px 16px;text-align:center;box-shadow:0 12px 28px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.35s;z-index:5}
+.story-banner.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.story-banner b{display:block;font-family:"Mountains of Christmas",cursive;font-size:21px;color:var(--red2);line-height:1.05}
+.story-banner span{font-size:13.5px;font-weight:700;line-height:1.45;display:block;margin-top:3px;color:#4a3a20}
+.storybook{background:#fff7e6 !important;border:3px solid #ffe08a}
+.story-stage{background:#102a3f;color:#fff7e6;border-radius:14px;padding:20px 20px 16px;min-height:218px;position:relative;overflow:hidden}
+.story-stage::before{content:"✦ ✦ ✦";position:absolute;top:10px;right:14px;color:var(--gold);letter-spacing:.4em;font-size:11px}
+.story-chap{font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.story-stage h3{font-family:"Mountains of Christmas",cursive;font-size:30px;line-height:1.05;margin:6px 0 8px;color:#fff}
+.story-stage p{color:#e8eef0 !important;font-size:15px !important;line-height:1.65 !important;max-width:640px}
+.story-scene{font-size:30px;margin-bottom:2px}
+.story-nav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
+.story-dots{display:flex;gap:7px}
+.story-dots i{width:11px;height:11px;border-radius:50%;background:#d8c9a3;display:block;cursor:pointer;border:0;padding:0}
+.story-dots i.on{background:var(--red);transform:scale(1.25)}
+.story-btn{border:0;cursor:pointer;border-radius:999px;padding:11px 18px;font-weight:900;font-family:inherit;font-size:14px;min-height:44px;background:#142433;color:#fff}
+.story-btn.gold{background:var(--gold);color:#231600}
+.story-btn:disabled{opacity:.35;cursor:default}
+.eyecake-note{background:#ffeef3;border:2px dashed #ff8fab;border-radius:12px;padding:10px 12px;margin-top:12px}
+.eyecake-note b{color:#a4133c}
+.quests{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:720px){.quests{grid-template-columns:1fr}}
+.quest{background:#f3f7f8;border-radius:12px;padding:12px}
+.quest b{display:block;font-size:14px;margin-bottom:4px}
+.quest span{font-size:13px;color:#5a6d7a;font-weight:600;line-height:1.45;display:block}
+.quest .qprog{margin-top:8px;font-size:12px;font-weight:900;color:#1b7a44;letter-spacing:.04em}
+
+/* Below fold */
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:16px}
+@media(max-width:720px){
+  .grid{grid-template-columns:1fr}
+  .hud{grid-template-columns:1fr 42px 1fr;gap:8px}
+  .vs{width:42px;height:42px;font-size:17px}
+  .fighter label{font-size:9.5px;letter-spacing:.03em;line-height:1.3;flex-wrap:wrap;gap:2px}
+  .phase{font-size:8.5px;line-height:1.2;letter-spacing:.02em}
+  .topbar{justify-content:center}
+  .pill{font-size:11px;padding:6px 10px}
+  canvas{aspect-ratio:900/640}
+  .overlay{padding:12px 12px 14px;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .overlay h1{font-size:32px;line-height:.95}
+  .overlay p{font-size:13px;line-height:1.4;margin:7px 0 10px;max-width:340px}
+  .overlay .decor,.overlay .bestnote{display:none !important}
+  .btn{padding:11px 16px;font-size:14px;min-height:44px}
+  .chip{font-size:12px;padding:7px 10px}
+}
+.card{background:white;color:#182a3a;border-radius:18px;padding:18px}
+.card h2{margin:0 0 10px;font-size:18px}
+.card p,.card li{line-height:1.55;color:#3a4d5e;font-weight:600;font-size:14.5px}
+.card ul{margin:8px 0;padding-left:18px}
+.kbd{background:#eef3f5;border:1px solid #d3dde2;border-bottom-width:3px;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:800;color:#182a3a;white-space:nowrap}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.legend div{background:#f3f7f8;border-radius:12px;padding:10px}
+.legend b{display:block;font-size:13px}
+.legend span{font-size:13px;color:#5a6d7a;font-weight:600}
+.marquee{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tag{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#fff3cd;border:1px solid #ffe08a;padding:7px 9px;border-radius:999px;color:#6b4e00}
+.toast{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:white;color:#142433;font-weight:900;padding:9px 14px;border-radius:999px;font-size:13px;box-shadow:0 8px 20px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(4px)}
+.footer{ text-align:center;color:#8fb0c2;font-size:12px;font-weight:700;margin-top:16px;letter-spacing:.04em}
+/* Score board */
+.board-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.board-row{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;background:#f3f7f8;border-radius:12px;padding:10px 12px}
+.board-row.top1{background:#fff3cd;border:2px solid var(--gold)}
+.board-row.top2{background:#eef3f5}
+.board-row.top3{background:#fdeee6}
+.board-rank{width:32px;height:32px;border-radius:50%;background:#142433;color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px}
+.board-row.top1 .board-rank{background:var(--gold);color:#231600}
+.board-name{font-weight:900;font-size:15px;color:#182a3a}
+.board-meta{font-size:12.5px;color:#5a6d7a;font-weight:700}
+.board-score{font-weight:900;font-size:17px;color:#182a3a;text-align:right}
+.board-score small{display:block;font-size:11px;color:#5a6d7a;font-weight:800}
+.name-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0 12px;width:min(480px,100%)}
+.name-row input{flex:1;min-width:170px;border:3px solid var(--gold);border-radius:999px;padding:12px 16px;font-family:inherit;font-weight:800;font-size:15px;text-align:center;color:#182a3a;background:#fff}
+.saiyan-chip{background:linear-gradient(90deg,#ffb703,#ffea00) !important;color:#231600 !important;border-color:#fff !important}
+.timer-strip{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;background:#fff;color:#142433;border-radius:16px;padding:10px 14px;margin:0 0 10px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.timer-strip .tlabel{font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#5a6d7a}
+.timer-strip .tvalue{font-size:30px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:#c1121f;min-width:110px;text-align:center}
+.timer-strip .tsub{font-size:12.5px;font-weight:800;color:#5a6d7a}
+#timer{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="pill"><i></i><span style="margin-left:42px">NORTH POLE ARENA • SNOW BRAWL</span></div>
+    <div class="scorebox">
+      <div class="chip">⭐ SCORE <b id="score">0</b></div>
+      <div class="chip">⏱️ TIME <b id="timer">0:00</b></div>
+      <div class="chip">🎁 STREAK <b id="streak">x1</b></div>
+      <div class="chip">☃️ KOs <b id="kos">0</b></div>
+      <div class="chip">🎁 GIFTS <b id="gifts">0/5</b></div>
+      <div class="chip">💥 NOVA <b id="novaHud">READY</b></div>
+      <div class="chip">🏆 ROUND <b id="roundHud">1 ∞</b></div>
+      <div class="chip">👑 BEST <b id="bestHud">0</b></div>
+      <div class="chip">🌨️ EVENT <b id="eventHud">—</b></div>
+    </div>
+  </div>
+
+  <div class="timer-strip" role="timer" aria-label="Game timer">
+    <span class="tlabel">⏱️ Run Timer</span>
+    <span class="tvalue" id="bigTimer">0:00</span>
+    <span class="tsub">Counts up while you play • pauses when you pause • saved with your score on the Score Board</span>
+  </div>
+
+  <div class="hud">
+    <div class="fighter">
+      <label><span>🪼 Jellyfish — You</span><span id="jellyHpText">100 HP</span></label>
+      <div class="bar" id="jellyHp"><i style="width:100%"></i></div>
+    </div>
+    <div><div class="vs">VS</div><div class="phase" id="phase">Benny is jolly</div></div>
+    <div class="fighter">
+      <label><span id="bennyHpText">150 HP</span><span>Mean Benny Boy — Fat Eye-Cake Boss 🍰👁️</span></label>
+      <div class="bar" id="bennyHp"><i style="width:100%"></i></div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="game" width="900" height="560" aria-label="Christmas Jellyfish vs Benny Boy game arena"></canvas>
+    <div class="toast" id="toast">⭐ Rapid Ornaments!</div>
+    <div class="story-banner" id="storyBanner"><b id="storyBannerTitle"></b><span id="storyBannerText"></span></div>
+
+    <div class="overlay" id="overlay">
+      <div class="decor" style="font-size:28px">🎄 🪼 ✨ 🧦 🎄</div>
+      <h1>Christmas Jellyfish<br><span>vs Benny Boy</span></h1>
+      <p><b>The story:</b> Benny Boy sneaked into Mrs. Claus's kitchen and ate the <b>whole Eye-Cake</b> — the magic cake with one big watching eye, baked for Santa alone. Now he's <b>fat as a snowball</b>, stuffed with sugar-magic, and he <i>still</i> won't stop eating it! Swollen with Eye-Cake power, he stole Santa's Star and is pelting the North Pole with coal. Beat chubby Benny in Round 1, survive his elf &amp; snowman helpers in Round 2, face Crowned Blizzard Benny in Round 3 — <b>then keep going! The rounds never stop:</b> every round Benny comes back fatter, faster, tougher and madder, with more helpers, faster coal and more icicles, until it gets truly <b>IMPOSSIBLE</b>. How many rounds can you survive? <span style="opacity:.85">(Full story below the game ↓)</span></p>
+      <div class="btns">
+        <button class="btn btn-red" id="startBtn">▶ &nbsp;Start the Snow Brawl</button>
+        <button class="btn btn-gold" id="storyBtn">📖 Read the Story</button>
+        <button class="btn btn-white" id="howBtn">How to play</button>
+      </div>
+      <p id="howText" style="display:none;max-width:520px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px 14px;text-align:left;font-size:14px">
+        <b>Move:</b> WASD / Arrow keys or drag on mobile<br>
+        <b>Shoot:</b> Hold <b>SPACE</b> or mouse — you aim at your pointer (auto-aim on mobile)<br>
+        <b>Dash:</b> <b>SHIFT</b> for a quick jelly burst • <b>P</b> to pause<br>
+        <b>Nova Blast:</b> Press <b>E</b> — a big ring that clears coal, hurts Benny and pops minions nearby (7s cooldown)<br>
+        <b>⚡ Super Saiyan:</b> Grab the spiky golden <b>SAIYAN star</b> — Jingle goes Super Saiyan for 10s: 3× damage, triple golden shots, faster speed &amp; fire, half damage taken!<br>
+        <b>⏱️ Timer:</b> The big timer counts up while you play (it pauses when you pause) — your time is saved with your score on the Score Board<br>
+        <b>New dangers:</b> Elf helpers shoot snowballs, Snowmen lob coal, and icicles fall — move when you see the ⚠️ shadow!<br>
+        Benny gets faster below 66% and 33% HP. In Blizzard Mode he fires a spiral of coal. Watch for his Gift Bomb — it bursts into coal!
+      </p>
+      <div class="bestnote" style="margin-top:10px;font-size:12px;font-weight:800;letter-spacing:.08em;opacity:.9">BEST ON DESKTOP WITH KEYBOARD • FULLY PLAYABLE ON PHONE TOO</div>
+    </div>
+
+    <div class="touch" id="touchControls">
+      <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
+      <div style="display:flex;gap:8px;pointer-events:none;align-items:flex-end">
+        <button class="novabtn" id="novaBtn">NOVA<br>💥</button>
+        <button class="dashbtn" id="dashBtn">DASH</button>
+        <button class="firebtn" id="fireBtn">FIRE<br>🎄</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="left">
+      <button class="iconbtn" id="pauseBtn">⏸ Pause</button>
+      <button class="iconbtn" id="restartBtn">↻ Restart</button>
+      <button class="iconbtn" id="novaBtn2">💥 Nova (E)</button>
+      <button class="iconbtn" id="soundBtn">🔊 Sound On</button>
+    </div>
+    <div class="right">
+      <span style="font-size:13px;font-weight:700;color:#c7d8e2">Difficulty:</span>
+      <button class="iconbtn diff active" data-diff="easy">Cozy</button>
+      <button class="iconbtn diff" data-diff="normal">Frosty</button>
+      <button class="iconbtn diff" data-diff="hard">Blizzard</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>How you win 🎄</h2>
+      <p>Bring Mean Benny's health to zero to clear a round — then he comes straight back for the next one, forever. He's powered by a whole stolen Eye-Cake, he <b>hates Christmas</b>, and he'll trash-talk you the whole time (watch his speech bubble!). Rescue gifts along the way for bonus points. Every ornament hit is <b>+10 points</b>. Chain hits without taking damage to build your streak multiplier — at x3 and x5 your ornaments fly even faster. There is no final round: survive as many as you can until it gets impossible!</p>
+      <ul>
+        <li><span class="kbd">W A S D</span> / <span class="kbd">← ↑ ↓ →</span> swim around the arena</li>
+        <li><span class="kbd">SPACE</span> hold to shoot &nbsp;•&nbsp; <span class="kbd">SHIFT</span> dash &nbsp;•&nbsp; <span class="kbd">E</span> Nova Blast &nbsp;•&nbsp; <span class="kbd">P</span> pause</li>
+        <li>On phone: left thumb to move, hold <b>FIRE</b> to shoot, tap <b>DASH</b> to dodge and <b>NOVA</b> to blast.</li>
+      </ul>
+      <div class="marquee">
+        <span class="tag">❄️ Snow physics</span><span class="tag">💣 Gift bombs</span><span class="tag">⚡ 3 boss phases</span><span class="tag">🍬 Healing pickups</span><span class="tag">💥 Nova blast</span><span class="tag">🧝 Elf helpers</span><span class="tag">☃️ Snowmen</span><span class="tag">🧊 Falling icicles</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Pickups &amp; dangers</h2>
+      <div class="legend">
+        <div><b>🍬 Candy Cane</b><span>+18 HP &amp; +50 pts. Grab it fast — it melts in 8s.</span></div>
+        <div><b>⭐ Santa's Star</b><span>Rapid-fire ornaments for 6 seconds.</span></div>
+        <div><b>🛡️ Snowglobe Shield</b><span>Blocks all damage for 8 seconds.</span></div>
+        <div><b>✨ Triple Ornaments</b><span>Fire 3 ornaments at once for 8 seconds.</span></div>
+        <div><b>☕ Hot Cocoa</b><span>Speed boost for 6 seconds. Zoom!</span></div>
+        <div><b>🎁 Lost Gift</b><span>+150 pts and counts toward the 5-gift rescue bonus.</span></div>
+        <div style="background:#fff3cd;border:2px solid #ffb703"><b>⚡🔥 SUPER SAIYAN STAR</b><span><b>NEW!</b> Grab the spiky golden star and Jingle goes <b>SUPER SAIYAN</b> for 10 seconds: golden aura, spiky hair, 3× damage, super-fast fire and speed, and half damage taken. Benny should be scared!</span></div>
+        <div><b>🪨 Coal Chunk</b><span>Benny's shot. Dash through danger or Nova it away.</span></div>
+        <div><b>🎁 Gift Bomb</b><span>Blinks, then bursts into 6 pieces of coal.</span></div>
+        <div><b>🧝 Elf Helper</b><span>Chases you and tosses snowballs. 3 hits to KO. +100 pts.</span></div>
+        <div><b>☃️ Snowman Brute</b><span>Slow, tanky, lobs big coal. 6 hits to KO. +200 pts.</span></div>
+        <div><b>🍰👁️ Eye-Cake (Benny's)</b><span>Benny's snack and power source — watch him stuff his face mid-fight! The cake's eye watches YOU, which is how he aims his coal cannon so well.</span></div>
+        <div><b>🍰 Mean Benny Boy</b><span>One whole Eye-Cake later, Benny is round as an ornament, rude as a lump of coal, and he HATES Christmas. Bigger target, bigger belly, bigger trouble — his charge attack uses all that weight, and his mouth never stops!</span></div>
+      </div>
+      <p style="margin-top:12px"><b>Benny's tells:</b> He winds up and flashes before a charge. When he laughs, a Gift Bomb is coming. In Blizzard Mode, watch for his spinning coal spiral — and when an icicle shadow appears over you, move!</p>
+    </div>
+  </div>
+
+  <div class="card storybook" id="storyBook" style="margin-top:14px">
+    <h2>📖 The Tale of the Fat Benny &amp; the Eye-Cake</h2>
+    <p style="margin-bottom:12px">The story behind the Snow Brawl — why Benny Boy is so round, why there's a cake with an eye on it, and why a jellyfish has to save Christmas. Flip through all 5 chapters, then play the rounds they tell about.</p>
+    <div class="story-stage">
+      <div class="story-scene" id="storyScene">🪼 🎅 ❄️</div>
+      <div class="story-chap" id="storyChap">Chapter 1 of 5</div>
+      <h3 id="storyTitle">The Jellyfish Who Wore a Santa Hat</h3>
+      <p id="storyText"></p>
+    </div>
+    <div class="story-nav">
+      <button class="story-btn" id="storyPrev">← Back</button>
+      <div class="story-dots" id="storyDots"></div>
+      <button class="story-btn gold" id="storyNext">Next chapter →</button>
+    </div>
+    <div class="eyecake-note">
+      <b>👁️🍰 What is Eye-Cake?</b> <span style="color:#5a3040;font-weight:600;font-size:14px;line-height:1.5">A round, pink-frosted Christmas cake with one big candy eye in the middle. Mrs. Claus bakes exactly one each year, for Santa only — its eye can spot a blocked chimney, a lost gift, or a fib from a mile away. One polite slice gives you a warm sugar-glow. The <i>whole cake</i>, like a certain greedy elf ate… well. Look at Benny.</span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>🎯 Snow Brawl quests — this run</h2>
+    <p style="margin-bottom:12px">Six extra goals across an <b>endless campaign</b>. Beat Benny in Round 1, survive his helpers in Round 2, face Blizzard Benny in Round 3 — then Round 4, 5, 6… forever. Every round Benny returns stronger until it's impossible. Quests update live — finish them for bragging rights on the final screen.</p>
+    <div class="quests">
+      <div class="quest"><b>🎁 Gift Rescuer</b><span>Pick up 5 Lost Gifts scattered around the arena.</span><div class="qprog" id="questGifts">0 / 5 gifts</div></div>
+      <div class="quest"><b>☃️ Helper Patrol</b><span>KO 6 of Benny's elf and snowman helpers.</span><div class="qprog" id="questKos">0 / 6 KOs</div></div>
+      <div class="quest"><b>🔥 On Fire</b><span>Reach a x5 streak by chaining hits without getting hurt.</span><div class="qprog" id="questStreak">Best streak: x1</div></div>
+      <div class="quest"><b>💥 Nova Star</b><span>Use your Nova Blast 3 times.</span><div class="qprog" id="questNova">0 / 3 Novas</div></div>
+      <div class="quest"><b>🏆 Endless Legend</b><span>Survive to Round 10 in the endless campaign — past impossible!</span><div class="qprog" id="questRound">Round 1 — endless!</div></div>
+      <div class="quest"><b>⏱️ Speedy Jelly</b><span>Win the whole campaign in under 4 minutes.</span><div class="qprog" id="questTime">Best: survive &amp; win fast</div></div>
+    </div>
+    <p style="margin-top:12px"><b>Arena events:</b> Every ~25 seconds something happens — a <b>🌨️ Snowstorm</b> pushes you sideways, a <b>🎁 Gift Rush</b> drops 3 gifts at once, or a <b>🍬 Candy Rush</b> drops healing canes everywhere. Between rounds you heal +35 HP, but Benny comes back with much more HP, faster coal, quicker charges, shorter icicle gaps and more helpers — scaling up every single round until no jelly can keep up. Your final score is how far you got!</p>
+  </div>
+  <div class="card" id="scoreBoard" style="margin-top:14px">
+    <h2>🏆 Score Board — Top Jelly Legends</h2>
+    <p style="margin-bottom:4px">Your best runs are <b>saved on this device</b> — close the game and come back, and your scores are still here. Every saved run shows your <b>score, round reached, and ⏱️ timer time</b> — how long you survived. When Benny finally gets you, type your name on the end screen and hit <b>Save Score</b> to join the board. Can you beat your own #1?</p>
+    <div class="board-list" id="boardList"></div>
+    <p id="boardEmpty" style="margin-top:10px">No saved scores yet — play a run, then save your score to be the first legend on the board! 🎄</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="iconbtn" id="clearBoardBtn" style="border:2px solid #d3dde2">🗑️ Clear Score Board</button>
+    </div>
+  </div>
+  <p class="footer">MADE FOR DYLAN • JELLYFISH IN A SANTA HAT vs. FAT BENNY BOY — ONE WHOLE EYE-CAKE TOO MANY</p>
+</div>
+
+<script>
+const canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
+const W=900,H=560;
+let state='menu', score=0, streak=1, hitChain=0, timeSec=0, lastTime=0, difficulty='easy';
+let soundOn=true, audioCtx=null;
+const diffs={easy:{bennyHp:130,coalDmg:7,coalSpeed:210,fireRate:1.9},normal:{bennyHp:150,coalDmg:9,coalSpeed:250,fireRate:1.5},hard:{bennyHp:185,coalDmg:11,coalSpeed:295,fireRate:1.15}};
+let D=diffs.easy;
+function hpForRound(r){ return Math.round(D.bennyHp * Math.pow(1.38, r-1) + (r-1)*40); }
+// ---- Mean Benny trash talk ----
+const TAUNTS=[
+ "Bah humbug! I HATE Christmas — and jellies in hats!",
+ "Nice aim, noodle-arms! My grandma throws coal better!",
+ "That sting? I've felt stronger snowflakes, squishy!",
+ "Santa's little helper? More like Santa's little LOSER!",
+ "I'm gonna squash you into jelly jam for my toast!",
+ "Christmas is CANCELLED! I ate the cake, I'll eat the Star too!",
+ "Was that a dash? I blinked and missed it, slowpoke!",
+ "Too slow, Jingle-Bell Jelly! TOO SLOW!",
+ "Your ornaments TICKLE! Ha! Is that all you've got?",
+ "I hate carols, I hate tinsel, and I hate losing — so I won't!",
+ "Run, little jelly, run! Fat Benny is coming for you!",
+ "You couldn't hit the side of a gingerbread house!",
+ "Nice hat. Shame about the jelly wearing it!",
+ "Mrs. Claus called — she wants her worst fighter back!"
+];
+let tauntTimer=5, talkText='', talkTime=0, lastTaunt=-1;
+function bennyTaunt(specific){
+  if(specific){ talkText=specific; talkTime=3.6; return; }
+  let i; do{ i=Math.floor(Math.random()*TAUNTS.length); }while(i===lastTaunt && TAUNTS.length>1);
+  lastTaunt=i; talkText=TAUNTS[i]; talkTime=3.6;
+}
+
+const player={x:180,y:300,r:26,hp:100,maxHp:100,speed:245,fireCd:0,rapid:0,dashCd:0,dashTime:0,inv:0,face:1,shield:0,triple:0,cocoa:0,novaCd:0,super:0};
+const benny={x:700,y:260,r:36,hp:D.bennyHp,maxHp:D.bennyHp,t:0,shootCd:1.2,bombCd:4.5,chargeCd:5,charging:0,windup:0,vx:0,vy:0,flash:0,spiralCd:5};
+let bullets=[], coals=[], bombs=[], pickups=[], parts=[], snow=[], minions=[], icicles=[], waves=[];
+let keys={}, mouse={x:700,y:260,down:false}, joy={active:false,dx:0,dy:0}, firingTouch=false;
+let pickupTimer=5, shake=0, kos=0, gifts=0, bestStreak=1, minionTimer=8, icicleTimer=6;
+let round=1, novasUsed=0, eventTimer=22, eventKind='none', eventTime=0, snowballs=[], saiyanTimer=14;
+// ---- Score Board (saved on this device) ----
+let savedScores=[];
+try{ savedScores=JSON.parse(localStorage.getItem('jellyBennyScores')||'[]'); if(!Array.isArray(savedScores)) savedScores=[]; }catch(e){ savedScores=[]; }
+let scoreSaved=false;
+function persistScores(){ try{ localStorage.setItem('jellyBennyScores', JSON.stringify(savedScores.slice(0,10))); }catch(e){} }
+function bestSavedScore(){ return savedScores.length? Math.max.apply(null, savedScores.map(function(s){return s.score||0;})) : 0; }
+function escHtml(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function renderScoreboard(){
+  const list=document.getElementById('boardList'); const empty=document.getElementById('boardEmpty');
+  const bh=document.getElementById('bestHud'); if(bh) bh.textContent=bestSavedScore();
+  if(!list) return;
+  if(!savedScores.length){ list.innerHTML=''; if(empty) empty.style.display='block'; return; }
+  if(empty) empty.style.display='none';
+  const medals=['🥇','🥈','🥉'];
+  list.innerHTML=savedScores.map(function(s,i){
+    return '<div class="board-row '+(i===0?'top1':i===1?'top2':i===2?'top3':'')+'"><div class="board-rank">'+(medals[i]||(i+1))+'</div><div><div class="board-name">'+escHtml(s.name||'Jingle Fan')+'</div><div class="board-meta">Round '+s.round+' • 🎁 '+s.gifts+' gifts • ☃️ '+s.kos+' KOs • ⏱️ '+escHtml(s.time||'')+(s.date?' • '+escHtml(s.date):'')+'</div></div><div class="board-score">'+s.score+'<small>POINTS</small></div></div>';
+  }).join('');
+}
+function saveCurrentScore(){
+  if(scoreSaved) return;
+  const inp=document.getElementById('playerName');
+  let nm= inp? inp.value.trim() : ''; if(!nm) nm='Jingle Fan'; if(nm.length>18) nm=nm.slice(0,18);
+  const now=new Date();
+  const dateStr=now.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+  savedScores.push({name:nm,score:score,round:round,gifts:gifts,kos:kos,time:document.getElementById('timer').textContent,date:dateStr});
+  savedScores.sort(function(a,b){ return b.score-a.score; });
+  savedScores=savedScores.slice(0,10);
+  persistScores(); scoreSaved=true; renderScoreboard();
+  const btn=document.getElementById('saveScoreBtn'); if(btn){ btn.textContent='✓ Saved to Score Board!'; btn.disabled=true; }
+  toast('🏆 Score saved — check the Score Board!');
+  beep(1046,0.14,'triangle',0.09); setTimeout(()=>beep(1318,0.16,'triangle',0.08),110);
+  const board=document.getElementById('scoreBoard'); if(board) setTimeout(()=>board.scrollIntoView({behavior:'smooth',block:'start'}),450);
+}
+
+for(let i=0;i<110;i++) snow.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2.2+0.8,v:Math.random()*28+18,drift:Math.random()*Math.PI*2});
+
+function beep(freq,dur,type='sine',vol=0.08){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function jingle(win){
+  const notes=win?[523,659,784,1046,784,1046]:[392,330,262];
+  notes.forEach((n,i)=>setTimeout(()=>beep(n,0.22,'triangle',0.09),i*110));
+}
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1600);
+}
+// ---- Story: The Fat Benny & the Eye-Cake ----
+const STORY=[
+ {scene:'🪼 🎅 ❄️',title:'The Jellyfish Who Wore a Santa Hat',text:'Under the ice at the top of the world lives Jingle, a pink jellyfish who loves Christmas more than any fish in the sea. Every December she drifts up through a crack in the ice, pops on her Santa hat, and helps the elves rescue gifts that tumble off Santa\u2019s sleigh. She is small, she is squishy, and she has never once lost a snowball fight. This year she would need all of that \u2014 because of a cake.'},
+ {scene:'🍰 👁️ 🎄',title:'The Cake With One Eye',text:'Every Christmas Eve, Mrs. Claus bakes one very special cake: the Eye-Cake. It is round and pink, with swirls of cream \u2014 and right in the middle sits one big candy eye. The eye is magic. It can spot a blocked chimney, a lost present, or somebody telling a fib, all from the kitchen table. The Eye-Cake is for Santa, and Santa only, to keep him sharp on his biggest night. One slice is plenty. Everybody knows that. Everybody except Benny Boy.'},
+ {scene:'😋 🍰 💥',title:'Benny Eats the Whole Thing',text:'Benny Boy was the smallest elf in the workshop, with the biggest sweet tooth. He was tired of sweeping up crumbs while everyone else got cookies. So on Christmas Eve, while Mrs. Claus was hanging stockings, Benny tiptoed into the kitchen\u2026 and ate the entire Eye-Cake. All of it. Icing, cream, and the big eye on top \u2014 which blinked at him the whole way down. The sugar-magic whooshed through him. His belly swelled like a snowball rolling downhill. His elf suit stretched, squeaked, and gave up. Benny was FAT \u2014 fat with cake, fat with magic, and fat with very big ideas.'},
+ {scene:'🍰 👁️ 🪨 ⭐',title:'The Roundest Boss of Christmas',text:'\u201CIf one cake made me this strong,\u201D burped Benny, frosting still on his chin, \u201Cthen I\u2019M the boss of Christmas now — and I HATE Christmas! Too jolly! Too twinkly! I\u2019m cancelling the whole thing, and anybody who tries to stop me is a squishy little loser!\u201D He waddled up the tallest tree, snatched Santa\u2019s Star right off the top, and stuffed it in his pocket. Then he loaded his coal cannon and promised his elf helpers and snowman brutes a slice of cake each if they helped him \u2014 there was no cake left, but the eye saw that fib, even from inside his belly. He started pelting the North Pole with coal. Snowstorms spun. Icicles fell. Somebody had to stop him: somebody small, squishy, and wearing a Santa hat.'},
+ {scene:'⭐ 🎄 🤝 🍰',title:'The Last Slice',text:'That is the fight you are about to play \u2014 round after endless round against the roundest, meanest boss Christmas has ever seen, who will trash-talk you the whole way and come back stronger every single time, until the fight gets impossible. Outlast him as long as you can, and the story ends the way all good Christmas stories should: Benny, defeated and hiccuping sparkles, pulls Santa\u2019s Star from his pocket and hands it over. \u201CSorry I was so mean,\u201D he mumbles. \u201CThe cake made me greedy\u2026 and rude.\u201D So Mrs. Claus bakes him one small, polite slice of Eye-Cake \u2014 his very own \u2014 on one condition: he has to share it. And every Christmas after, if you listen at the kitchen door, you can hear a fat, happy elf ask the jellyfish, \u201CWant a bite?\u201D The eye on the cake winks. THE END \u2014 now go and earn it!'}
+];
+let storyIdx=0, storyBannerTimer=null;
+function renderStory(){
+  const s=STORY[storyIdx];
+  document.getElementById('storyScene').textContent=s.scene;
+  document.getElementById('storyChap').textContent='Chapter '+(storyIdx+1)+' of '+STORY.length;
+  document.getElementById('storyTitle').textContent=s.title;
+  document.getElementById('storyText').textContent=s.text;
+  document.getElementById('storyPrev').disabled= storyIdx===0;
+  const nx=document.getElementById('storyNext'); nx.disabled= storyIdx===STORY.length-1; nx.textContent= storyIdx===STORY.length-1?'The End 🎄':'Next chapter →';
+  const dots=document.getElementById('storyDots'); dots.innerHTML='';
+  STORY.forEach((_,i)=>{ const d=document.createElement('i'); if(i===storyIdx) d.className='on'; d.title='Chapter '+(i+1); d.onclick=()=>{storyIdx=i;renderStory();}; dots.appendChild(d); });
+}
+function showStoryBanner(title,text){
+  const b=document.getElementById('storyBanner'); if(!b) return;
+  document.getElementById('storyBannerTitle').textContent=title;
+  document.getElementById('storyBannerText').textContent=text;
+  b.classList.add('show');
+  if(storyBannerTimer) clearTimeout(storyBannerTimer);
+  storyBannerTimer=setTimeout(()=>b.classList.remove('show'),5200);
+}
+function updateHUD(){
+  document.getElementById('score').textContent=score;
+  document.getElementById('streak').textContent='x'+streak;
+  const kEl=document.getElementById('kos'); if(kEl) kEl.textContent=kos;
+  const gEl=document.getElementById('gifts'); if(gEl) gEl.textContent=gifts+'/5';
+  const nEl=document.getElementById('novaHud'); if(nEl) nEl.textContent= player.novaCd<=0?'READY':Math.ceil(player.novaCd)+'s';
+  const qg=document.getElementById('questGifts'); if(qg) qg.textContent=Math.min(gifts,5)+' / 5 gifts'+(gifts>=5?' ✓ DONE!':'');
+  const qk=document.getElementById('questKos'); if(qk) qk.textContent=Math.min(kos,6)+' / 6 KOs'+(kos>=6?' ✓ DONE!':'');
+  const qs=document.getElementById('questStreak'); if(qs) qs.textContent='Best streak: x'+bestStreak+(bestStreak>=5?' ✓ DONE!':'');
+  const qn=document.getElementById('questNova'); if(qn) qn.textContent=Math.min(novasUsed,3)+' / 3 Novas'+(novasUsed>=3?' ✓ DONE!':'');
+  const qr=document.getElementById('questRound'); if(qr) qr.textContent='Round '+round+' — endless!'+(round>=10?' ✓ DONE!':'');
+  const rh=document.getElementById('roundHud'); if(rh) rh.textContent=round+' ∞';
+  const bh2=document.getElementById('bestHud'); if(bh2) bh2.textContent=bestSavedScore();
+  const eh=document.getElementById('eventHud'); if(eh) eh.textContent= eventKind==='storm'?'STORM!':eventKind==='gifts'?'GIFTS!':eventKind==='candy'?'CANDY!':'—';
+  document.getElementById('jellyHpText').textContent=Math.max(0,Math.ceil(player.hp))+' HP';
+  document.getElementById('bennyHpText').textContent=Math.max(0,Math.ceil(benny.hp))+' HP';
+  document.querySelector('#jellyHp i').style.width=Math.max(0,player.hp/player.maxHp*100)+'%';
+  document.querySelector('#bennyHp i').style.width=Math.max(0,benny.hp/benny.maxHp*100)+'%';
+  const m=Math.floor(timeSec/60), s=Math.floor(timeSec%60); document.getElementById('timer').textContent=m+':'+String(s).padStart(2,'0');
+  const bt=document.getElementById('bigTimer'); if(bt) bt.textContent=m+':'+String(s).padStart(2,'0');
+  document.getElementById('phase').textContent= ('R'+round+' • ')+(round>=8 ? '💀 IMPOSSIBLE Benny — he hates everything!' : benny.hp>benny.maxHp*0.66 ? 'Mean Benny is stuffed with Eye-Cake' : benny.hp>benny.maxHp*0.33 ? '⚡ Mean Benny is frosting-mad' : '🔥 Blizzard Benny — full sugar-rush, full rude!');
+}
+function reset(){
+  D=diffs[difficulty];
+  player.x=170;player.y=300;player.hp=100;player.rapid=0;player.dashCd=0;player.inv=0;player.shield=0;player.triple=0;player.cocoa=0;player.novaCd=0;player.super=0;
+  benny.x=700;benny.y=260;benny.maxHp=D.bennyHp;benny.hp=D.bennyHp;benny.shootCd=1.1;benny.bombCd=4;benny.chargeCd=5;benny.charging=0;benny.windup=0;benny.spiralCd=5;
+  bullets=[];coals=[];bombs=[];pickups=[];parts=[];minions=[];icicles=[];waves=[];snowballs=[];score=0;streak=1;hitChain=0;timeSec=0;pickupTimer=4.5;shake=0;kos=0;gifts=0;bestStreak=1;minionTimer=8;icicleTimer=6;round=1;novasUsed=0;eventTimer=22;eventKind='none';eventTime=0;tauntTimer=4;talkText='';talkTime=0;saiyanTimer=14;scoreSaved=false;
+  benny.maxHp=hpForRound(1); benny.hp=benny.maxHp;
+  updateHUD();
+}
+function nextRound(){
+  round++;
+  benny.maxHp=hpForRound(round); benny.hp=benny.maxHp; benny.x=700; benny.y=260; benny.shootCd=1; benny.bombCd=Math.max(2.2,3.5-round*0.15); benny.chargeCd=Math.max(2,3.5-round*0.2); benny.spiralCd=4; benny.charging=0; benny.windup=0;
+  player.hp=Math.min(player.maxHp,player.hp+35); player.novaCd=0;
+  coals=[];bombs=[];snowballs=[];icicles=[]; minionTimer=3;
+  score+=250+(round*50); toast('🏆 ROUND '+round+'! Mean Benny is back — tougher, faster, ruder! +35 HP');
+  bennyTaunt();
+  if(round===2) showStoryBanner('📖 Round 2 — Benny Gets Mean!','"You beat me ONCE, jelly? Lucky! I HATE Christmas and I hate YOU!" Benny calls his helpers — promised a slice of Eye-Cake each. There is no cake left. The eye saw that fib!');
+  else if(round===3) showStoryBanner('📖 Round 3 — Blizzard Benny!','"Crowned and furious! Nobody ruins MY Christmas-cancelling!" The sugar-rush hits full power: spinning coal, and still eating.');
+  else if(round===5) showStoryBanner('📖 Round 5 — Benny Is FURIOUS!','"FIVE rounds?! Stop being good at this, jelly!" Benny is faster, his coal flies harder, and the helpers keep coming.');
+  else if(round===8) showStoryBanner('💀 Round 8 — IMPOSSIBLE TERRITORY!','"I… I HATE how good you are! Take THIS!" From here on Benny is beyond Blizzard — every round is harder than the last, forever.');
+  else if(round>3) showStoryBanner('📖 Round '+round+' — He Just Won\u2019t Quit!','"Round '+round+' and I\u2019m STILL not sharing! Christmas stays cancelled!" Benny returns with '+benny.maxHp+' HP.');
+  burst(benny.x,benny.y,'#ffc94d',24); beep(523,0.12,'triangle',0.09); setTimeout(()=>beep(784,0.16,'triangle',0.09),120);
+  updateHUD();
+}
+function startGame(){
+  reset(); state='playing'; document.getElementById('overlay').classList.add('hidden');
+  document.getElementById('touchControls').classList.add('show');
+  beep(660,0.12,'triangle'); setTimeout(()=>beep(880,0.14,'triangle'),100);
+  bennyTaunt("Bah humbug! A jelly in a Santa hat? Christmas is CANCELLED, squishy!");
+  showStoryBanner('📖 Chapter 4 — The Snow Brawl Begins!','Mean Fat Benny has Santa\u2019s Star, a coal cannon, a belly full of Eye-Cake — and a mouth full of insults. He hates Christmas and he\u2019s going to trash-talk you every round. Take the Star back, Jingle!');
+}
+function endGame(win){
+  state=win?'won':'lost'; jingle(win);
+  if(win) score+= Math.max(0, 500 - Math.floor(timeSec)*2) + Math.ceil(player.hp)*2 + gifts*100;
+  const questsDone=(gifts>=5?1:0)+(kos>=6?1:0)+(bestStreak>=5?1:0)+(novasUsed>=3?1:0)+(round>=10?1:0)+(timeSec<240&&round>=4?1:0);
+  const ov=document.getElementById('overlay');
+  ov.classList.remove('hidden');
+  ov.innerHTML= win
+    ? `<div style="font-size:34px">🎉 🎄 ⭐ 🎉</div><h1>You Saved<br><span>Christmas!</span></h1><p><b>📖 The Last Slice:</b> You beat Mean Benny! He hiccups sparkles, pulls Santa's Star from his pocket and hands it over. "Fine! Take it! …Sorry I said your hat was dumb." Mrs. Claus bakes him one small slice of his own… on one condition: he has to share it. The eye on the cake winks. <b>THE END.</b><br><b style="color:#ffc94d;font-size:19px">Final Score: ${score} &nbsp;•&nbsp; Time: ${document.getElementById('timer').textContent}</b><br><span style="font-size:14px">🎁 Gifts: ${gifts}/5 &nbsp;•&nbsp; ☃️ KOs: ${kos} &nbsp;•&nbsp; 🔥 Best streak: x${bestStreak} &nbsp;•&nbsp; 💥 Novas: ${novasUsed} &nbsp;•&nbsp; 🎯 Quests: ${questsDone}/6</span></p><div class="name-row"><input id="playerName" maxlength="18" placeholder="Your name for the Score Board" aria-label="Your name for the Score Board"><button class="btn btn-gold" id="saveScoreBtn" onclick="saveCurrentScore()">🏆 Save Score</button></div><div class="btns"><button class="btn btn-red" onclick="startGame()">↻ Play Again — Endless Rounds</button></div>`
+    : `<div style="font-size:34px">🧦 🪨 😢</div><h1>Mean Benny<br><span>Got You!</span></h1><p><b>You survived to Round ${round} of the endless brawl!</b> Mean Benny cackles over his Eye-Cake: <i>"HA! Told ya, jelly! Christmas is cancelled and YOU'RE toast — jelly toast!"</i> Don't let him have the last word: grab a shield, save your Nova for a crowd, and dive back in to shut him up.<br><b style="color:#ffc94d;font-size:19px">Score: ${score} &nbsp;•&nbsp; Rounds reached: ${round}</b><br><span style="font-size:14px">🎁 Gifts: ${gifts}/5 &nbsp;•&nbsp; ☃️ KOs: ${kos} &nbsp;•&nbsp; 🔥 Best streak: x${bestStreak} &nbsp;•&nbsp; 💥 Novas: ${novasUsed} &nbsp;•&nbsp; 🎯 Quests: ${questsDone}/6</span></p><div class="name-row"><input id="playerName" maxlength="18" placeholder="Your name for the Score Board" aria-label="Your name for the Score Board"><button class="btn btn-gold" id="saveScoreBtn" onclick="saveCurrentScore()">🏆 Save Score</button></div><div class="btns"><button class="btn btn-red" onclick="startGame()">↻ Try Again — Endless</button></div>`;
+  updateHUD();
+}
+
+// Input
+window.addEventListener('keydown',e=>{ keys[e.key.toLowerCase()]=true; if(e.key===' '){keys['space']=true;e.preventDefault()} if(e.key.toLowerCase()==='p'&&(state==='playing'||state==='paused')) togglePause(); if(e.key.toLowerCase()==='e') tryNova(); });
+window.addEventListener('keyup',e=>{ keys[e.key.toLowerCase()]=false; if(e.key===' ') keys['space']=false; });
+function canvasPos(e){ const r=canvas.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H}; }
+canvas.addEventListener('pointermove',e=>{ const p=canvasPos(e); mouse.x=p.x; mouse.y=p.y; });
+canvas.addEventListener('pointerdown',e=>{ mouse.down=true; const p=canvasPos(e); mouse.x=p.x; mouse.y=p.y; });
+window.addEventListener('pointerup',()=>mouse.down=false);
+
+// Touch joystick
+const stick=document.getElementById('stick'), knob=document.getElementById('knob');
+function handleStick(e){
+  const r=stick.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+  let dx=e.clientX-cx, dy=e.clientY-cy; const len=Math.hypot(dx,dy)||1, max=36;
+  if(len>max){dx=dx/len*max; dy=dy/len*max}
+  knob.style.left=(32+dx)+'px'; knob.style.top=(32+dy)+'px'; joy.dx=dx/max; joy.dy=dy/max; joy.active=true;
+}
+stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId); handleStick(e)});
+stick.addEventListener('pointermove',e=>{ if(joy.active) handleStick(e)});
+stick.addEventListener('pointerup',()=>{joy.active=false;joy.dx=0;joy.dy=0;knob.style.left='32px';knob.style.top='32px'});
+document.getElementById('fireBtn').addEventListener('pointerdown',e=>{e.preventDefault();firingTouch=true});
+document.getElementById('fireBtn').addEventListener('pointerup',()=>firingTouch=false);
+document.getElementById('fireBtn').addEventListener('pointerleave',()=>firingTouch=false);
+document.getElementById('dashBtn').addEventListener('click',()=>tryDash());
+document.getElementById('novaBtn').addEventListener('click',()=>tryNova());
+document.getElementById('novaBtn2').addEventListener('click',()=>tryNova());
+
+function tryDash(){
+  if(player.dashCd<=0 && state==='playing'){ player.dashTime=0.18; player.dashCd=1.4; player.inv=Math.max(player.inv,0.22); beep(300,0.08,'sawtooth',0.04); burst(player.x,player.y,'#7de8e0',10); }
+}
+function togglePause(){
+  if(state==='playing'){ state='paused'; toast('⏸ Paused — press P or Pause to resume'); document.getElementById('pauseBtn').textContent='▶ Resume'; }
+  else if(state==='paused'){ state='playing'; document.getElementById('pauseBtn').textContent='⏸ Pause'; }
+}
+document.getElementById('storyPrev').onclick=()=>{ if(storyIdx>0){storyIdx--;renderStory();} };
+document.getElementById('storyNext').onclick=()=>{ if(storyIdx<STORY.length-1){storyIdx++;renderStory();} };
+document.getElementById('storyBtn').onclick=()=>{ document.getElementById('storyBook').scrollIntoView({behavior:'smooth',block:'start'}); };
+renderStory();
+document.getElementById('startBtn').onclick=startGame;
+document.getElementById('howBtn').onclick=()=>{ const el=document.getElementById('howText'); el.style.display=el.style.display==='none'?'block':'none'; };
+document.getElementById('pauseBtn').onclick=togglePause;
+document.getElementById('restartBtn').onclick=startGame;
+document.getElementById('soundBtn').onclick=(e)=>{ soundOn=!soundOn; e.target.textContent=soundOn?'🔊 Sound On':'🔇 Sound Off'; e.target.classList.toggle('active',!soundOn); if(soundOn) beep(880,0.1,'triangle'); };
+document.querySelectorAll('.diff').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.diff').forEach(x=>x.classList.remove('active')); b.classList.add('active'); difficulty=b.dataset.diff; toast(b.textContent+' mode — applies on next start'); });
+
+function burst(x,y,color,n){ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, sp=Math.random()*140+40; parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0.5,color,r:Math.random()*3+2}); } }
+function tryNova(){
+  if(state!=='playing'||player.novaCd>0) return;
+  player.novaCd=7; novasUsed++; waves.push({x:player.x,y:player.y,r:10,life:0.45});
+  const R=155;
+  coals=coals.filter(c=>Math.hypot(c.x-player.x,c.y-player.y)>R);
+  snowballs=snowballs.filter(c=>Math.hypot(c.x-player.x,c.y-player.y)>R);
+  if(Math.hypot(benny.x-player.x,benny.y-player.y)<R+benny.r){ benny.hp-=18; benny.flash=0.2; burst(benny.x,benny.y,'#c4b5fd',10); if(benny.hp<=0){ nextRound(); } }
+  minions=minions.filter(m=>{ if(Math.hypot(m.x-player.x,m.y-player.y)<R+m.r){ m.hp-=30; burst(m.x,m.y,'#c4b5fd',10); if(m.hp<=0){ kos++; score+= m.type==='snowman'?200:100; toast(m.type==='snowman'?'☃️ Snowman KO! +200':'🧝 Elf KO! +100'); return false; } } return true; });
+  shake=9; beep(196,0.25,'sawtooth',0.09); setTimeout(()=>beep(392,0.2,'triangle',0.07),60);
+  toast('💥 NOVA BLAST!'); updateHUD();
+}
+function spawnPickup(forceKind){
+  let kind=forceKind;
+  if(!kind){ const r=Math.random(); kind= r<0.26?'cane': r<0.42?'star': r<0.55?'shield': r<0.68?'triple': r<0.78?'cocoa': r<0.87?'saiyan':'gift'; }
+  pickups.push({x:80+Math.random()*(W-160), y:90+Math.random()*(H-170), kind, t: kind==='saiyan'?11:9, bob:Math.random()*6});
+}
+function spawnMinion(){
+  if(minions.length>= Math.min(2+round,9)) return;
+  const isSnow=Math.random()<0.38;
+  const y=110+Math.random()*320;
+  minions.push(isSnow? {type:'snowman',x:850,y,r:26,hp:54,shootCd:1.6+Math.random(),t:Math.random()*6,flash:0} : {type:'elf',x:850,y,r:18,hp:27,shootCd:1.2+Math.random(),t:Math.random()*6,flash:0});
+  toast(isSnow?'☃️ A Snowman Brute stomps in!':'🧝 An Elf Helper sneaks in!');
+}
+function triggerEvent(){
+  const kinds=['storm','gifts','candy']; eventKind=kinds[Math.floor(Math.random()*kinds.length)]; eventTime= eventKind==='storm'?7:3;
+  if(eventKind==='storm'){ toast('🌨️ SNOWSTORM! Hold on — wind is pushing you!'); beep(160,0.3,'sawtooth',0.05); }
+  if(eventKind==='gifts'){ for(let i=0;i<3;i++) spawnPickup('gift'); toast('🎁 GIFT RUSH! Grab them!'); }
+  if(eventKind==='candy'){ for(let i=0;i<3;i++) spawnPickup('cane'); toast('🍬 CANDY RUSH! Heal up!'); }
+  updateHUD();
+}
+
+function update(dt){
+  if(state!=='playing') { updateSnow(dt); return; }
+  timeSec+=dt;
+  // movement
+  let mx=0,my=0;
+  if(keys['a']||keys['arrowleft']) mx-=1; if(keys['d']||keys['arrowright']) mx+=1;
+  if(keys['w']||keys['arrowup']) my-=1; if(keys['s']||keys['arrowdown']) my+=1;
+  if(joy.active){ mx+=joy.dx; my+=joy.dy; }
+  const mlen=Math.hypot(mx,my)||1; if(Math.hypot(mx,my)>0.1){ mx/=mlen; my/=mlen; player.face=mx>=0?1:-1; }
+  if((keys['shift']) ) tryDash();
+  const dashMul=player.dashTime>0?2.6:1;
+  const cocoaMul=player.cocoa>0?1.45:1;
+  const superMul=player.super>0?1.4:1;
+  player.x=Math.max(30,Math.min(W-30, player.x+mx*player.speed*dashMul*cocoaMul*superMul*dt + (eventKind==='storm'?38*dt:0)));
+  player.y=Math.max(70,Math.min(H-30, player.y+my*player.speed*dashMul*cocoaMul*superMul*dt));
+  player.dashTime=Math.max(0,player.dashTime-dt); player.dashCd=Math.max(0,player.dashCd-dt);
+  player.inv=Math.max(0,player.inv-dt); player.rapid=Math.max(0,player.rapid-dt); player.fireCd-=dt;
+  player.shield=Math.max(0,player.shield-dt); player.triple=Math.max(0,player.triple-dt); player.cocoa=Math.max(0,player.cocoa-dt); player.novaCd=Math.max(0,player.novaCd-dt); player.super=Math.max(0,player.super-dt);
+  // Super Saiyan Star drops regularly so everyone gets to power up
+  saiyanTimer-=dt; if(saiyanTimer<=0){ if(player.super<=0 && !pickups.some(function(p){return p.kind==='saiyan';})) spawnPickup('saiyan'); saiyanTimer=20; }
+  // arena events
+  eventTimer-=dt; if(eventTimer<=0){ triggerEvent(); eventTimer=24+Math.random()*6; }
+  if(eventKind!=='none'){ eventTime-=dt; if(eventTime<=0){ eventKind='none'; } }
+  // trash-talk timer — Mean Benny taunts constantly
+  talkTime=Math.max(0,talkTime-dt);
+  tauntTimer-=dt; if(tauntTimer<=0){ bennyTaunt(); tauntTimer=8+Math.random()*5; }
+  // helpers + icicles timers (both get faster every round)
+  minionTimer-=dt; if(minionTimer<=0){ spawnMinion(); minionTimer= Math.max(3.2, 12.5 - round*1.1); }
+  icicleTimer-=dt; if(icicleTimer<=0){ icicles.push({x:player.x+(Math.random()*80-40),y:player.y,warn:0.9,fall:0,vy:0}); icicleTimer= Math.max(1.6, 5.5 - round*0.35)+Math.random()*2.5; toast('🧊 Icicle! Move!'); }
+
+  // shooting
+  const wantFire = keys['space']||mouse.down||firingTouch;
+  if(wantFire && player.fireCd<=0){
+    let ax,ay;
+    if(firingTouch||joy.active){ // aim at nearest enemy on touch
+      let best=benny,bd=1e9; minions.forEach(m=>{const d=Math.hypot(m.x-player.x,m.y-player.y); if(d<bd){bd=d;best=m;}}); const db=Math.hypot(benny.x-player.x,benny.y-player.y); if(db<bd) best=benny; ax=best.x; ay=best.y;
+    } else { ax=mouse.x; ay=mouse.y; }
+    const a=Math.atan2(ay-player.y, ax-player.x);
+    const sp= player.super>0?640:520; const offs= (player.triple>0||player.super>0)?[-0.18,0,0.18]:[0];
+    offs.forEach(off=>{ const aa=a+off; bullets.push({x:player.x+Math.cos(aa)*28,y:player.y+Math.sin(aa)*20,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp,r: player.super>0?10:8, hue:Math.random(), sup:player.super>0}); });
+    player.fireCd= player.super>0 ? 0.08 : player.rapid>0 ? 0.11 : (streak>=5?0.16: streak>=3?0.19:0.23);
+    beep(920+Math.random()*120,0.05,'sine',0.03);
+  }
+
+  // Benny AI
+  benny.t+=dt; benny.flash=Math.max(0,benny.flash-dt);
+  const phase = benny.hp>benny.maxHp*0.66?1: benny.hp>benny.maxHp*0.33?2:3;
+  const bSpeed = (phase===1?68: phase===2?96:122) + (round-1)*22;
+  // spiral attack in phase 3 / round 3+ (more often every round)
+  benny.spiralCd-=dt;
+  if(benny.spiralCd<=0 && (phase===3||round>=3)){
+    const sn=Math.min(16,10+round); for(let i=0;i<sn;i++){ const a=i/sn*Math.PI*2 + benny.t; coals.push({x:benny.x,y:benny.y,vx:Math.cos(a)*(185+(round-1)*10),vy:Math.sin(a)*(185+(round-1)*10),r:8}); }
+    benny.spiralCd=Math.max(2.2, 5.4 - round*0.3); toast('🌀 Coal spiral!'); beep(300,0.15,'square',0.05);
+  }
+  if(benny.windup>0){
+    benny.windup-=dt; benny.flash=0.1;
+    if(benny.windup<=0){ benny.charging=0.55; const a=Math.atan2(player.y-benny.y,player.x-benny.x); benny.vx=Math.cos(a)*430; benny.vy=Math.sin(a)*430; beep(180,0.15,'sawtooth',0.06); }
+  } else if(benny.charging>0){
+    benny.charging-=dt; benny.x+=benny.vx*dt; benny.y+=benny.vy*dt;
+    if(Math.hypot(player.x-benny.x,player.y-benny.y)<player.r+benny.r-6 && player.inv<=0){ hurtPlayer(14); player.inv=0.8; shake=8; }
+  } else {
+    const targetX=620+Math.sin(benny.t*0.7)*140, targetY=250+Math.sin(benny.t*1.3)*130;
+    benny.x+=(targetX-benny.x)*Math.min(1,dt*1.2); benny.y+=(targetY-benny.y)*Math.min(1,dt*1.2);
+    benny.x+=Math.sin(benny.t*2)*bSpeed*dt*0.3;
+    benny.chargeCd-=dt; if(benny.chargeCd<=0 && phase>=2){ benny.windup=0.6; benny.chargeCd= phase===3?3.2:4.5; toast('⚠️ Benny is winding up a charge!'); }
+  }
+  benny.x=Math.max(50,Math.min(W-50,benny.x)); benny.y=Math.max(80,Math.min(H-50,benny.y));
+
+  benny.shootCd-=dt;
+  if(benny.shootCd<=0 && benny.charging<=0 && benny.windup<=0){
+    const a=Math.atan2(player.y-benny.y,player.x-benny.x);
+    const n= Math.min(6, (phase===1?1: phase===2?2:3) + Math.floor(round/3));
+    const cs=D.coalSpeed*(1+(round-1)*0.07);
+    for(let i=0;i<n;i++){ const sa=a+(i-(n-1)/2)*0.22; coals.push({x:benny.x,y:benny.y+6,vx:Math.cos(sa)*cs,vy:Math.sin(sa)*cs,r:9}); }
+    benny.shootCd=D.fireRate*(0.85+Math.random()*0.3)/(1+(round-1)*0.24); beep(220,0.07,'square',0.03);
+  }
+  benny.bombCd-=dt;
+  if(benny.bombCd<=0){ bombs.push({x:benny.x,y:benny.y,vx:(player.x-benny.x)*0.35,vy:-40,t:1.6}); benny.bombCd= phase===3?4.2:6.2; toast('🎁 Gift Bomb!'); }
+
+  // bombs
+  bombs=bombs.filter(b=>{ b.x+=b.vx*dt; b.y+=b.vy*dt; b.vy+=30*dt; b.t-=dt; if(b.t<=0){ for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; coals.push({x:b.x,y:b.y,vx:Math.cos(a)*190,vy:Math.sin(a)*190,r:8}); } burst(b.x,b.y,'#ffc94d',14); shake=5; beep(140,0.2,'sawtooth',0.07); return false;} return true; });
+
+  // minions AI
+  minions.forEach(m=>{ m.t+=dt; m.flash=Math.max(0,m.flash-dt);
+    if(m.type==='elf'){ const a=Math.atan2(player.y-m.y,player.x-m.x); const dist=Math.hypot(player.x-m.x,player.y-m.y); if(dist>150){ m.x+=Math.cos(a)*92*dt; m.y+=Math.sin(a)*92*dt; } else { m.y+=Math.sin(m.t*3)*30*dt; }
+      m.shootCd-=dt; if(m.shootCd<=0){ const aa=Math.atan2(player.y-m.y,player.x-m.x); snowballs.push({x:m.x,y:m.y,vx:Math.cos(aa)*230,vy:Math.sin(aa)*230,r:7,snow:true}); m.shootCd=2.1+Math.random()*0.6; beep(600,0.05,'sine',0.02); }
+    } else { const a=Math.atan2(player.y-m.y,player.x-m.x); m.x+=Math.cos(a)*38*dt; m.y+=Math.sin(a)*38*dt + Math.sin(m.t*2)*12*dt;
+      m.shootCd-=dt; if(m.shootCd<=0){ const aa=Math.atan2(player.y-m.y,player.x-m.x); coals.push({x:m.x,y:m.y-10,vx:Math.cos(aa)*190,vy:Math.sin(aa)*190,r:11}); m.shootCd=2.8+Math.random()*0.7; beep(180,0.08,'square',0.03); }
+    }
+    if(Math.hypot(m.x-player.x,m.y-player.y)<m.r+player.r-4 && player.inv<=0){ hurtPlayer(m.type==='snowman'?12:8); player.inv=0.8; }
+  });
+  // icicles
+  icicles=icicles.filter(ic=>{ if(ic.warn>0){ ic.warn-=dt; ic.x+=(player.x-ic.x)*dt*0.6; return true; } ic.vy+=900*dt; ic.y+=ic.vy*dt; if(ic.y>=player.y-6 && Math.abs(ic.x-player.x)<30 && Math.abs(ic.y-player.y)<36 && player.inv<=0){ hurtPlayer(11); burst(ic.x,ic.y,'#bde0fe',10); return false; } if(ic.y>H-40){ burst(ic.x,H-48,'#bde0fe',6); return false; } return true; });
+  // waves (nova rings)
+  waves=waves.filter(w=>{ w.r+=620*dt; w.life-=dt; return w.life>0; });
+
+  // bullets
+  bullets=bullets.filter(b=>{ b.x+=b.vx*dt; b.y+=b.vy*dt; if(b.x<-20||b.x>W+20||b.y<-20||b.y>H+20) return false;
+    for(let i=0;i<minions.length;i++){ const m=minions[i]; if(Math.hypot(b.x-m.x,b.y-m.y)<m.r+4){ m.hp-=(b.sup?27:9); m.flash=0.12; hitChain++; streak= hitChain>=14?5: hitChain>=7?3: hitChain>=3?2:1; bestStreak=Math.max(bestStreak,streak); burst(b.x,b.y, b.sup?'#ffea00':'#fff',5); beep(540,0.05,'triangle',0.04); if(m.hp<=0){ kos++; score+=(m.type==='snowman'?200:100); toast(m.type==='snowman'?'☃️ Snowman KO! +200':'🧝 Elf KO! +100'); burst(m.x,m.y,'#ffc94d',16); minions.splice(i,1); } updateHUD(); return false; } }
+    if(Math.hypot(b.x-benny.x,b.y-benny.y)<benny.r+4){ benny.hp-=(b.sup?27:9); hitChain++; streak= hitChain>=14?5: hitChain>=7?3: hitChain>=3?2:1; bestStreak=Math.max(bestStreak,streak); score+= (b.sup?30:10)*streak; benny.flash=0.12; burst(b.x,b.y, b.sup?'#ffea00':'#ffc94d',6); beep(520,0.06,'triangle',0.05); updateHUD(); if(benny.hp<=0){ nextRound(); } return false;} return true; });
+
+  // coals + snowballs
+  coals=coals.filter(c=>{ c.x+=c.vx*dt; c.y+=c.vy*dt; if(c.x<-20||c.x>W+20||c.y<-20||c.y>H+20) return false;
+    if(Math.hypot(c.x-player.x,c.y-player.y)<player.r+2 && player.inv<=0){ hurtPlayer(D.coalDmg + Math.floor((round-1)*1.3)); return false;} return true; });
+  snowballs=snowballs.filter(c=>{ c.x+=c.vx*dt; c.y+=c.vy*dt; if(c.x<-20||c.x>W+20||c.y<-20||c.y>H+20) return false;
+    if(Math.hypot(c.x-player.x,c.y-player.y)<player.r && player.inv<=0){ hurtPlayer(6); return false;} return true; });
+
+  // pickups
+  pickupTimer-=dt; if(pickupTimer<=0){ spawnPickup(); pickupTimer=6.5; }
+  pickups=pickups.filter(p=>{ p.t-=dt; if(p.t<=0) return false;
+    if(Math.hypot(p.x-player.x,p.y-player.y)<42){
+      if(p.kind==='cane'){ player.hp=Math.min(player.maxHp,player.hp+18); toast('🍬 +18 HP!'); score+=50; beep(784,0.12,'triangle',0.08); }
+      else if(p.kind==='star'){ player.rapid=6; toast('⭐ Rapid Ornaments — 6s!'); score+=50; beep(1046,0.15,'triangle',0.09); }
+      else if(p.kind==='shield'){ player.shield=8; toast('🛡️ Snowglobe Shield — 8s!'); score+=50; beep(880,0.14,'triangle',0.08); }
+      else if(p.kind==='triple'){ player.triple=8; toast('✨ Triple Ornaments — 8s!'); score+=50; beep(988,0.14,'triangle',0.08); }
+      else if(p.kind==='cocoa'){ player.cocoa=6; toast('☕ Hot Cocoa — speed up!'); score+=50; beep(740,0.12,'triangle',0.08); }
+      else if(p.kind==='saiyan'){ player.super=10; toast('⚡🔥 SUPER SAIYAN JELLY! 3× damage — 10s!'); score+=100; shake=10; burst(p.x,p.y,'#ffea00',26); bennyTaunt("W-what?! That glow... that HAIR?! No fair, jelly!"); beep(392,0.1,'sawtooth',0.08); setTimeout(()=>beep(587,0.1,'sawtooth',0.08),90); setTimeout(()=>beep(880,0.14,'sawtooth',0.09),180); setTimeout(()=>beep(1174,0.2,'triangle',0.09),280); }
+      else if(p.kind==='gift'){ gifts++; toast('🎁 Gift rescued! '+gifts+'/5'); score+=150; beep(1046,0.12,'triangle',0.09); setTimeout(()=>beep(1318,0.14,'triangle',0.08),90); }
+      burst(p.x,p.y,'#ffffff',12); updateHUD(); return false;} return true; });
+
+  parts=parts.filter(p=>{ p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt; return p.life>0; });
+  updateSnow(dt); shake=Math.max(0,shake-dt*18); updateHUD();
+}
+function hurtPlayer(dmg){ if(player.shield>0){ burst(player.x,player.y,'#7de8e0',8); beep(1200,0.07,'sine',0.05); player.inv=0.4; return; } if(player.super>0) dmg=Math.max(1,Math.ceil(dmg/2)); player.hp-=dmg; hitChain=0; streak=1; shake=7; burst(player.x,player.y,'#ff8fab',10); beep(160,0.15,'sawtooth',0.07); player.inv=0.55; if(talkTime<=0 && Math.random()<0.35) bennyTaunt(); updateHUD(); if(player.hp<=0) endGame(false); }
+function updateSnow(dt){ snow.forEach(s=>{ s.y+=s.v*dt; s.x+=Math.sin(s.drift+=dt)*0.3; if(s.y>H+5){s.y=-5;s.x=Math.random()*W} }); }
+
+// Drawing
+function drawTree(x,y,s){
+  ctx.fillStyle='#5b3a29'; ctx.fillRect(x-4*s,y,8*s,14*s);
+  ctx.fillStyle='#1e6b3a';
+  [[26,0],[21,14],[16,28]].forEach(([w,off])=>{ ctx.beginPath(); ctx.moveTo(x-w*s,y+off*s); ctx.lineTo(x+w*s,y+off*s); ctx.lineTo(x,y+(off-22)*s); ctx.closePath(); ctx.fill(); });
+  ctx.fillStyle='#ffc94d'; ctx.beginPath(); ctx.arc(x,y-24*s,3.2*s,0,7); ctx.fill();
+  ctx.fillStyle='#e63946'; ctx.beginPath(); ctx.arc(x-10*s,y+8*s,2.4*s,0,7); ctx.arc(x+11*s,y+20*s,2.4*s,0,7); ctx.fill();
+  ctx.fillStyle='#7de8e0'; ctx.beginPath(); ctx.arc(x+8*s,y+2*s,2.2*s,0,7); ctx.fill();
+}
+function draw(){
+  ctx.save(); if(shake) ctx.translate((Math.random()-0.5)*shake,(Math.random()-0.5)*shake);
+  // sky
+  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0d2f4a'); g.addColorStop(0.65,'#123f57'); g.addColorStop(1,'#d9eef2'); ctx.fillStyle=g; ctx.fillRect(-10,-10,W+20,H+20);
+  // moon + stars
+  ctx.fillStyle='#fff3b0'; ctx.beginPath(); ctx.arc(812,62,30,0,7); ctx.fill(); ctx.fillStyle='#0d2f4a'; ctx.beginPath(); ctx.arc(800,54,26,0,7); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.85)'; [[80,50],[180,90],[320,40],[460,70],[580,36],[660,92]].forEach(([x,y])=>{ctx.fillRect(x,y,3,3)});
+  // string lights
+  ctx.strokeStyle='rgba(0,0,0,.45)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,28); ctx.quadraticCurveTo(W/2,72,W,24); ctx.stroke();
+  for(let i=0;i<16;i++){ const t=i/15, x=t*W, y=28+Math.sin(t*Math.PI)*22 - t*4; ctx.fillStyle=['#e63946','#ffc94d','#2a9d5c','#7de8e0'][i%4]; ctx.beginPath(); ctx.arc(x,y+8,5,0,7); ctx.fill(); }
+  // hills
+  ctx.fillStyle='#eaf6f8'; ctx.beginPath(); ctx.ellipse(180,590,420,130,0,Math.PI,0); ctx.fill(); ctx.beginPath(); ctx.ellipse(760,600,480,140,0,Math.PI,0); ctx.fill();
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,492,W,68);
+  drawTree(58,470,1.15); drawTree(842,466,1.25); drawTree(118,482,0.75); drawTree(782,484,0.7);
+
+  // icicle warnings
+  icicles.forEach(ic=>{ if(ic.warn>0){ ctx.fillStyle='rgba(230,57,70,.35)'; ctx.beginPath(); ctx.ellipse(ic.x,ic.y,26,10,0,0,7); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='900 16px Quicksand'; ctx.textAlign='center'; ctx.fillText('⚠',ic.x,ic.y+5); ctx.textAlign='left'; ctx.fillStyle='#dff6ff'; ctx.beginPath(); ctx.moveTo(ic.x-7,40); ctx.lineTo(ic.x+7,40); ctx.lineTo(ic.x,78); ctx.closePath(); ctx.fill(); } else { ctx.fillStyle='#dff6ff'; ctx.strokeStyle='#7de8e0'; ctx.beginPath(); ctx.moveTo(ic.x-8,ic.y-26); ctx.lineTo(ic.x+8,ic.y-26); ctx.lineTo(ic.x,ic.y+16); ctx.closePath(); ctx.fill(); ctx.stroke(); } });
+  // pickups
+  pickups.forEach(p=>{ const bobY=Math.sin(performance.now()/300+p.bob)*5; ctx.save(); ctx.translate(p.x,p.y+bobY);
+    if(p.t<2 && Math.floor(performance.now()/160)%2===0) ctx.globalAlpha=0.35;
+    if(p.kind==='cane'){ ctx.rotate(-0.5); ctx.fillStyle='#fff'; ctx.fillRect(-5,-16,10,32); ctx.fillStyle='#e63946'; ctx.fillRect(-5,-10,10,6); ctx.fillRect(-5,2,10,6); ctx.beginPath(); ctx.arc(4,-16,9,Math.PI,0); ctx.fillStyle='#fff'; ctx.fill(); ctx.fillStyle='#e63946'; ctx.fillRect(2,-24,7,5); }
+    else if(p.kind==='shield'){ ctx.fillStyle='rgba(125,232,224,.35)'; ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,0,19,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle='#fff'; ctx.fillRect(-9,10,18,5); ctx.fillStyle='#e63946'; ctx.beginPath(); ctx.arc(0,-3,7,0,7); ctx.fill(); }
+    else if(p.kind==='triple'){ ctx.fillStyle='#e63946'; ctx.beginPath(); ctx.arc(-10,4,8,0,7); ctx.fill(); ctx.fillStyle='#ffc94d'; ctx.beginPath(); ctx.arc(10,4,8,0,7); ctx.fill(); ctx.fillStyle='#2a9d5c'; ctx.beginPath(); ctx.arc(0,-10,8,0,7); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(-12,1,2.5,0,7); ctx.arc(8,1,2.5,0,7); ctx.arc(-2,-13,2.5,0,7); ctx.fill(); }
+    else if(p.kind==='cocoa'){ ctx.fillStyle='#fff'; ctx.fillRect(-11,-8,22,18); ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(14,1,6,0,7); ctx.stroke(); ctx.fillStyle='#7a3b1e'; ctx.fillRect(-11,-8,22,6); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(-4,-6,3,0,7); ctx.arc(4,-6,3,0,7); ctx.fill(); }
+    else if(p.kind==='saiyan'){ ctx.save(); ctx.shadowColor='#ffea00'; ctx.shadowBlur=22; ctx.fillStyle='#ffb703'; ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, r=i%2?11:24; ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);} ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); ctx.fillStyle='#fff'; ctx.font='900 13px Quicksand'; ctx.textAlign='center'; ctx.fillText('⚡',0,5); ctx.textAlign='left'; ctx.fillStyle='#231600'; ctx.font='900 8px Quicksand'; ctx.textAlign='center'; ctx.fillText('SAIYAN',0,36); ctx.textAlign='left'; }
+    else if(p.kind==='gift'){ ctx.fillStyle='#e63946'; ctx.fillRect(-15,-12,30,24); ctx.fillStyle='#ffc94d'; ctx.fillRect(-3,-12,6,24); ctx.fillRect(-15,-3,30,6); ctx.beginPath(); ctx.arc(-6,-15,6,0,7); ctx.arc(6,-15,6,0,7); ctx.fillStyle='#ffc94d'; ctx.fill(); }
+    else { ctx.fillStyle='#ffc94d'; ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, r=i%2?9:20; ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);} ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    ctx.restore(); });
+
+  // bombs
+  bombs.forEach(b=>{ ctx.save(); ctx.translate(b.x,b.y); if(b.t<0.6 && Math.floor(performance.now()/100)%2===0){ctx.fillStyle='#ffea00'} else ctx.fillStyle='#2a9d5c'; ctx.fillRect(-16,-13,32,26); ctx.fillStyle='#e63946'; ctx.fillRect(-3,-13,6,26); ctx.fillRect(-16,-3,32,6); ctx.beginPath(); ctx.arc(-6,-16,6,0,7); ctx.arc(6,-16,6,0,7); ctx.fillStyle='#ffc94d'; ctx.fill(); ctx.restore(); });
+
+  // coals + snowballs
+  coals.forEach(c=>{ ctx.fillStyle='#22262a'; ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,7); ctx.fill(); ctx.fillStyle='#ff6b35'; ctx.beginPath(); ctx.arc(c.x-2,c.y-2,2.5,0,7); ctx.fill(); });
+  snowballs.forEach(c=>{ ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,7); ctx.fill(); ctx.fillStyle='#bde0fe'; ctx.beginPath(); ctx.arc(c.x-2,c.y-2,2.5,0,7); ctx.fill(); });
+  // minions
+  minions.forEach(m=>{ ctx.save(); ctx.translate(m.x,m.y); if(m.flash>0){ ctx.shadowColor='#fff'; ctx.shadowBlur=14; }
+    if(m.type==='elf'){ ctx.fillStyle='#2a9d5c'; ctx.beginPath(); ctx.roundRect(-11,-2,22,20,6); ctx.fill(); ctx.fillStyle='#ffd6b0'; ctx.beginPath(); ctx.arc(0,-10,10,0,7); ctx.fill(); ctx.fillStyle='#e63946'; ctx.beginPath(); ctx.moveTo(-10,-16); ctx.lineTo(10,-16); ctx.lineTo(0,-28); ctx.closePath(); ctx.fill(); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(0,-28,3.5,0,7); ctx.fill(); ctx.fillStyle='#111'; ctx.beginPath(); ctx.arc(-3.5,-10,1.6,0,7); ctx.arc(3.5,-10,1.6,0,7); ctx.fill(); }
+    else { ctx.fillStyle='#fff'; ctx.strokeStyle='#cfe6ee'; ctx.beginPath(); ctx.arc(0,10,20,0,7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(0,-12,14,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle='#111'; ctx.beginPath(); ctx.arc(-4,-14,1.8,0,7); ctx.arc(4,-14,1.8,0,7); ctx.fill(); ctx.fillStyle='#ff6b35'; ctx.beginPath(); ctx.moveTo(0,-11); ctx.lineTo(10,-9); ctx.lineTo(0,-7); ctx.closePath(); ctx.fill(); ctx.fillStyle='#111'; ctx.fillRect(-16,-30,32,5); ctx.fillRect(-9,-38,18,9); }
+    ctx.restore();
+    // minion hp mini-bar
+    ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(m.x-18,m.y-m.r-14,36,5); ctx.fillStyle= m.type==='elf'?'#7bc47f':'#bde0fe'; ctx.fillRect(m.x-18,m.y-m.r-14,36*Math.max(0,m.hp/(m.type==='elf'?27:54)),5);
+  });
+  // nova waves
+  waves.forEach(w=>{ ctx.save(); ctx.globalAlpha=Math.max(0,w.life*1.8); ctx.strokeStyle='#c4b5fd'; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(w.x,w.y,w.r,0,7); ctx.stroke(); ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(w.x,w.y,w.r*0.82,0,7); ctx.stroke(); ctx.restore(); });
+  // bullets ornaments
+  bullets.forEach(b=>{ if(b.sup){ ctx.save(); ctx.shadowColor='#ffea00'; ctx.shadowBlur=14; ctx.fillStyle='#ffea00'; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,7); ctx.fill(); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(b.x-2,b.y-3,3,0,7); ctx.fill(); ctx.restore(); return; } const cols=['#e63946','#ffc94d','#2a9d5c','#ff8fab']; ctx.fillStyle=cols[Math.floor(b.hue*4)]; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,7); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(b.x-2,b.y-3,2.5,0,7); ctx.fill(); ctx.fillStyle='#d9d9d9'; ctx.fillRect(b.x-2,b.y-b.r-4,4,4); });
+
+  drawBenny(); drawJelly();
+  // Mean Benny speech bubble — trash talk!
+  if(talkTime>0 && talkText && state==='playing'){
+    ctx.save();
+    ctx.font='800 12.5px Quicksand';
+    const words=talkText.split(' '); const lines=[]; let cur='';
+    words.forEach(w=>{ if((cur+' '+w).trim().length>30){ lines.push(cur.trim()); cur=w; } else cur+=' '+w; });
+    if(cur.trim()) lines.push(cur.trim());
+    const bw=Math.max(...lines.map(l=>ctx.measureText(l).width))+22, bh=lines.length*16+16;
+    let bx=Math.max(8,Math.min(W-bw-8, benny.x-bw/2)), by=Math.max(44, benny.y-118-bh);
+    ctx.globalAlpha=Math.min(1,talkTime*1.6);
+    ctx.fillStyle='#fff7e6'; ctx.strokeStyle='#c1121f'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.roundRect(bx,by,bw,bh,10); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(benny.x-8,by+bh-1); ctx.lineTo(benny.x+8,by+bh-1); ctx.lineTo(benny.x,by+bh+11); ctx.closePath(); ctx.fillStyle='#fff7e6'; ctx.fill();
+    ctx.fillStyle='#231600'; ctx.textAlign='left';
+    lines.forEach((l,i)=>ctx.fillText(l,bx+11,by+19+i*16));
+    ctx.restore();
+  }
+  if(player.shield>0){ ctx.save(); ctx.strokeStyle='rgba(125,232,224,.95)'; ctx.fillStyle='rgba(125,232,224,.14)'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(player.x,player.y+Math.sin(performance.now()/300)*3,44,0,7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  if(eventKind==='storm'){ ctx.fillStyle='rgba(190,225,245,.13)'; ctx.fillRect(0,0,W,H); ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=2; for(let i=0;i<7;i++){ const yy=70+i*65+((performance.now()/18)%65); ctx.beginPath(); ctx.moveTo(-10,yy); ctx.lineTo(180,yy-16); ctx.stroke(); } }
+
+  // particles
+  parts.forEach(p=>{ ctx.globalAlpha=Math.max(0,p.life*2); ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); ctx.globalAlpha=1; });
+  // snow
+  ctx.fillStyle='rgba(255,255,255,.9)'; snow.forEach(s=>{ ctx.beginPath(); ctx.arc(s.x,s.y,s.s,0,7); ctx.fill(); });
+  // vignette labels
+  let labelY=14;
+  if(player.super>0){ ctx.fillStyle='rgba(60,40,0,.72)'; ctx.fillRect(14,labelY,218,26); ctx.fillStyle='#ffea00'; ctx.font='900 12px Quicksand'; ctx.fillText('⚡🔥 SUPER SAIYAN  '+player.super.toFixed(1)+'s — 3× DMG!',22,labelY+17); labelY+=30; }
+  if(player.rapid>0){ ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(14,labelY,178,26); ctx.fillStyle='#ffc94d'; ctx.font='800 12px Quicksand'; ctx.fillText('⭐ RAPID FIRE  '+player.rapid.toFixed(1)+'s',22,labelY+17); labelY+=30; }
+  if(player.shield>0){ ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(14,labelY,178,26); ctx.fillStyle='#7de8e0'; ctx.font='800 12px Quicksand'; ctx.fillText('🛡️ SHIELD  '+player.shield.toFixed(1)+'s',22,labelY+17); labelY+=30; }
+  if(player.triple>0){ ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(14,labelY,178,26); ctx.fillStyle='#ffb3c6'; ctx.font='800 12px Quicksand'; ctx.fillText('✨ TRIPLE SHOT  '+player.triple.toFixed(1)+'s',22,labelY+17); labelY+=30; }
+  if(player.cocoa>0){ ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(14,labelY,178,26); ctx.fillStyle='#fff'; ctx.font='800 12px Quicksand'; ctx.fillText('☕ COCOA SPEED  '+player.cocoa.toFixed(1)+'s',22,labelY+17); }
+  if(state==='playing'||state==='paused'){ ctx.save(); ctx.fillStyle='rgba(6,20,32,.72)'; ctx.beginPath(); ctx.roundRect(W/2-62,10,124,32,999); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=1.5; ctx.stroke(); ctx.fillStyle='#fff'; ctx.font='900 17px Quicksand'; ctx.textAlign='center'; var _mm=Math.floor(timeSec/60), _ss=Math.floor(timeSec%60); ctx.fillText('⏱️ '+_mm+':'+String(_ss).padStart(2,'0'),W/2,32); ctx.textAlign='left'; ctx.restore(); }
+  if(state==='playing'){ ctx.fillStyle='rgba(255,255,255,.92)'; ctx.font='700 11px Quicksand'; const novaTxt= player.novaCd>0?('NOVA IN '+player.novaCd.toFixed(0)+'s'):'NOVA READY — E'; ctx.fillText((player.dashCd>0?'DASH RECHARGING…  •  ':'DASH READY — SHIFT  •  ')+novaTxt,14,H-14); }
+  ctx.restore();
+  if(state==='paused'){ ctx.fillStyle='rgba(5,18,28,.55)'; ctx.fillRect(0,0,W,H); ctx.fillStyle='white'; ctx.font='700 42px "Mountains of Christmas"'; ctx.textAlign='center'; ctx.fillText('Paused',W/2,H/2); ctx.textAlign='left'; }
+}
+function drawJelly(){
+  const t=performance.now()/1000, bob=Math.sin(t*3)*4, x=player.x, y=player.y+bob;
+  const isSuper=player.super>0;
+  ctx.save(); ctx.translate(x,y); if(player.inv>0 && Math.floor(performance.now()/80)%2===0) ctx.globalAlpha=0.45;
+  if(isSuper){
+    // Golden Super Saiyan aura — flickering flames all around Jingle
+    ctx.save(); ctx.globalAlpha=0.85;
+    for(let i=0;i<9;i++){ const a=i/9*Math.PI*2 + Math.sin(t*9+i)*0.25; const fl=30+Math.sin(t*14+i*2.1)*9; const fx=Math.cos(a)*30, fy=Math.sin(a)*26+6; ctx.fillStyle= i%2? '#ffea00':'#ffb703'; ctx.beginPath(); ctx.moveTo(fx-8,fy+10); ctx.lineTo(fx,fy-fl); ctx.lineTo(fx+8,fy+10); ctx.closePath(); ctx.fill(); }
+    const ag=ctx.createRadialGradient(0,0,6,0,0,58); ag.addColorStop(0,'rgba(255,234,0,.55)'); ag.addColorStop(1,'rgba(255,183,3,0)'); ctx.fillStyle=ag; ctx.beginPath(); ctx.arc(0,2,58,0,7); ctx.fill();
+    ctx.restore();
+  }
+  // tentacles
+  ctx.strokeStyle='#ff8fab'; ctx.lineWidth=5; ctx.lineCap='round';
+  for(let i=-2;i<=2;i++){ ctx.beginPath(); ctx.moveTo(i*9,12); ctx.bezierCurveTo(i*9+Math.sin(t*6+i)*7,26,i*9-Math.sin(t*6+i)*7,36,i*10+Math.sin(t*5+i)*6,46); ctx.stroke(); }
+  ctx.strokeStyle='#ffc2d1'; ctx.lineWidth=3; for(let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(i*13,10); ctx.quadraticCurveTo(i*13+8,28,i*13-4,38); ctx.stroke(); }
+  // bell glow
+  const rg=ctx.createRadialGradient(0,-4,4,0,0,42); if(isSuper){ rg.addColorStop(0,'#fffbe6'); rg.addColorStop(0.55,'#ffd60a'); rg.addColorStop(1,'#f59e0b'); } else { rg.addColorStop(0,'#ffe0ec'); rg.addColorStop(0.55,'#ff6b9d'); rg.addColorStop(1,'#e84a7a'); }
+  ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(0,0,30,Math.PI,0); ctx.quadraticCurveTo(30,14,18,14); ctx.quadraticCurveTo(9,20,0,14); ctx.quadraticCurveTo(-9,20,-18,14); ctx.quadraticCurveTo(-30,14,-30,0); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.lineWidth=2; ctx.stroke();
+  // spots / lights on bell
+  ctx.fillStyle='#ffc94d'; ctx.beginPath(); ctx.arc(-14,-10,3,0,7); ctx.arc(12,-16,3,0,7); ctx.fill(); ctx.fillStyle='#7de8e0'; ctx.beginPath(); ctx.arc(2,-8,3,0,7); ctx.fill();
+  // Santa hat (in Super Saiyan mode, golden spiky hair bursts out around it!)
+  if(isSuper){ ctx.fillStyle='#ffea00'; ctx.strokeStyle='#ffb703'; ctx.lineWidth=1.5; [[-24,-30,-30,-52],[-14,-36,-16,-60],[-3,-38,-2,-64],[8,-37,12,-60],[19,-32,28,-50]].forEach(function(sp){ ctx.beginPath(); ctx.moveTo(sp[0]-6,sp[1]+6); ctx.lineTo(sp[2],sp[3]); ctx.lineTo(sp[0]+7,sp[1]+4); ctx.closePath(); ctx.fill(); ctx.stroke(); }); }
+  ctx.fillStyle='#e63946'; ctx.beginPath(); ctx.moveTo(-22,-24); ctx.quadraticCurveTo(0,-48,24,-26); ctx.quadraticCurveTo(34,-38,38,-24); ctx.lineTo(22,-20); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='white'; ctx.fillRect(-24,-26,50,9); ctx.beginPath(); ctx.arc(38,-24,7,0,7); ctx.fill();
+  // face (determined, powered-up brows in Super Saiyan mode)
+  ctx.fillStyle='#23111a'; ctx.beginPath(); ctx.arc(-9,-4,3.2,0,7); ctx.arc(9,-4,3.2,0,7); ctx.fill();
+  if(isSuper){ ctx.strokeStyle='#23111a'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(-14,-11); ctx.lineTo(-4,-8); ctx.moveTo(14,-11); ctx.lineTo(4,-8); ctx.stroke(); }
+  ctx.strokeStyle='#23111a'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,2,6,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
+  ctx.fillStyle='rgba(255,120,150,.7)'; ctx.beginPath(); ctx.arc(-16,3,4,0,7); ctx.arc(16,3,4,0,7); ctx.fill();
+  ctx.restore();
+}
+function drawBenny(){
+  const t=performance.now()/1000, x=benny.x, y=benny.y+Math.sin(t*2.2)*3;
+  // Eating cycle: every ~3.4s Benny lifts the Eye-Cake to his mouth and takes a bite
+  const cyc=t%3.4, eating= cyc<0.9 ? Math.sin(cyc/0.9*Math.PI) : 0; // 0..1..0
+  const chew= eating>0.25 ? Math.abs(Math.sin(t*16))*3.2 : Math.sin(t*2)*0.8;
+  ctx.save(); ctx.translate(x,y); if(benny.flash>0){ ctx.shadowColor='#ffea00'; ctx.shadowBlur=22; }
+  // stubby legs spread wide under the belly / big shoes
+  ctx.fillStyle='#243b2a'; ctx.fillRect(-30,30,15,13); ctx.fillRect(15,30,15,13);
+  ctx.fillStyle='#7a1f1f'; ctx.beginPath(); ctx.roundRect(-36,41,22,7,3); ctx.fill(); ctx.beginPath(); ctx.roundRect(14,41,22,7,3); ctx.fill();
+  // FAT belly — big round elf suit, stretched tight
+  const bellyW=46+Math.sin(t*2.2)*1.5+eating*1.5;
+  ctx.fillStyle='#1b7a44'; ctx.beginPath(); ctx.ellipse(0,12,bellyW,36,0,0,7); ctx.fill();
+  ctx.fillStyle='#239154'; ctx.beginPath(); ctx.ellipse(-8,4,bellyW*0.62,22,0,0,7); ctx.fill(); // belly shine / roundness
+  // strained belt, riding under the belly
+  ctx.fillStyle='#5b3a29'; ctx.beginPath(); ctx.ellipse(0,30,bellyW*0.94,10,0,0.15*Math.PI,0.85*Math.PI); ctx.fill();
+  ctx.fillStyle='#ffc94d'; ctx.fillRect(-8,32,16,10); ctx.fillStyle='#c1121f'; ctx.fillRect(-3,35,6,4);
+  // suit buttons popping off the belly
+  ctx.fillStyle='#ffc94d'; ctx.beginPath(); ctx.arc(0,-2,3.4,0,7); ctx.arc(1,10,3.4,0,7); ctx.arc(0,21,3.2,0,7); ctx.fill();
+  // red collar, squished by chins
+  ctx.fillStyle='#e63946'; ctx.beginPath(); ctx.moveTo(-26,-16); ctx.lineTo(0,-2); ctx.lineTo(26,-16); ctx.lineTo(26,-23); ctx.lineTo(-26,-23); ctx.closePath(); ctx.fill();
+  // right arm (chubby) holding coal cannon
+  ctx.strokeStyle='#1b7a44'; ctx.lineWidth=13; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(38,2); ctx.lineTo(52,12); ctx.stroke();
+  ctx.fillStyle='#6b3a1e'; ctx.beginPath(); ctx.arc(53,13,6.5,0,7); ctx.fill();
+  ctx.fillStyle='#333'; ctx.fillRect(50,5,21,11); ctx.fillStyle='#111'; ctx.beginPath(); ctx.arc(71,10,6.5,0,7); ctx.fill();
+  // left arm (chubby) holding the EYE-CAKE plate, lifting it to his mouth
+  const handX=-46+eating*22, handY=16-eating*30;
+  ctx.strokeStyle='#1b7a44'; ctx.lineWidth=13; ctx.beginPath(); ctx.moveTo(-38,4); ctx.quadraticCurveTo(-50,14,handX,handY); ctx.stroke();
+  ctx.fillStyle='#6b3a1e'; ctx.beginPath(); ctx.arc(handX,handY,6.5,0,7); ctx.fill();
+  // --- THE EYE-CAKE on its plate ---
+  ctx.save(); ctx.translate(handX,handY-4); ctx.rotate(-0.06+eating*0.22);
+  ctx.fillStyle='#e8eef2'; ctx.beginPath(); ctx.ellipse(0,10,24,5.5,0,0,7); ctx.fill(); // plate
+  ctx.fillStyle='#f7c873'; ctx.beginPath(); ctx.roundRect(-19,-6,38,15,4); ctx.fill(); // cake sponge
+  ctx.fillStyle='#fff3f6'; ctx.fillRect(-19,0,38,3.5); // cream layer
+  ctx.fillStyle='#ff8fab'; ctx.beginPath(); ctx.roundRect(-20,-13,40,9,5); ctx.fill(); // pink frosting top
+  ctx.fillStyle='#ff6b9d'; ctx.beginPath(); ctx.arc(-12,-3,2.6,0,7); ctx.arc(13,-3,2.6,0,7); ctx.fill(); // frosting drips/cherries
+  // the big candy EYE on top — blinks, and its pupil tracks the player
+  const blink= (t%2.7)<0.12 ? 0.12 : 1;
+  const lookA=Math.atan2(player.y-(y-16),player.x-x), lx=Math.cos(lookA)*2.6, ly=Math.sin(lookA)*1.6;
+  ctx.save(); ctx.translate(0,-15); ctx.scale(1,blink);
+  ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.ellipse(0,0,11.5,9,0,0,7); ctx.fill();
+  ctx.strokeStyle='#d6336c'; ctx.lineWidth=1.6; ctx.stroke();
+  ctx.fillStyle='#2a9d5c'; ctx.beginPath(); ctx.arc(lx,ly,4.6,0,7); ctx.fill();
+  ctx.fillStyle='#111'; ctx.beginPath(); ctx.arc(lx,ly,2.3,0,7); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(lx-1,ly-1,0.9,0,7); ctx.fill();
+  ctx.restore();
+  ctx.restore();
+  // crumbs tumbling off the cake while he eats
+  if(eating>0.4){ ctx.fillStyle='#f7c873'; for(let i=0;i<3;i++){ const cf=((t*1.6+i*0.33)%1); ctx.beginPath(); ctx.arc(handX+16+Math.sin(i*7+t)*5, handY+8+cf*30, 2.1,0,7); ctx.fill(); } }
+  // head — bigger, with chubby cheeks and a double chin (Black / dark skin tone)
+  ctx.fillStyle='#6b3a1e'; ctx.beginPath(); ctx.arc(0,-24,22,0,7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0,-6,13,6.5,0,0,Math.PI); ctx.fill(); // double chin
+  ctx.fillStyle='#17100b'; ctx.beginPath(); ctx.arc(0,-37,21,Math.PI,Math.PI*1.85); ctx.fill(); // hair
+  // elf hat crooked
+  ctx.save(); ctx.rotate(-0.35); ctx.fillStyle='#2a9d5c'; ctx.beginPath(); ctx.moveTo(-19,-39); ctx.quadraticCurveTo(2,-66,23,-41); ctx.quadraticCurveTo(31,-51,35,-39); ctx.lineTo(19,-35); ctx.closePath(); ctx.fill(); ctx.fillStyle='#e63946'; ctx.fillRect(-20,-41,44,7); ctx.fillStyle='#ffc94d'; ctx.beginPath(); ctx.arc(35,-39,5,0,7); ctx.fill(); ctx.restore();
+  // face — greedy grin, chewing; frosting smear on cheek
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(-7.5,-25,4.2,0,7); ctx.arc(8.5,-25,4.2,0,7); ctx.fill();
+  ctx.fillStyle='#120a06'; ctx.beginPath(); ctx.arc(-7,-25,2.4,0,7); ctx.arc(8,-25,2.4,0,7); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(-7.8,-25.8,0.9,0,7); ctx.arc(7.2,-25.8,0.9,0,7); ctx.fill();
+  ctx.strokeStyle='#120a06'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(-13,-33); ctx.lineTo(-3,-29); ctx.moveTo(14,-33); ctx.lineTo(4,-29); ctx.stroke(); // angry mean brows, angled down
+  ctx.fillStyle='#2e0f08'; ctx.beginPath(); ctx.ellipse(1,-13+chew*0.4, eating>0.25?6.5:5, 2.6+chew, 0, 0, 7); ctx.fill(); // chewing / sneering mouth
+  ctx.fillStyle='rgba(230,57,70,.38)'; ctx.beginPath(); ctx.arc(-16,-16,5.5,0,7); ctx.arc(17,-16,5.5,0,7); ctx.fill(); // chubby cheeks
+  ctx.fillStyle='#ff8fab'; ctx.beginPath(); ctx.arc(15,-9,3.4,0,7); ctx.fill(); ctx.fillStyle='#fff3f6'; ctx.beginPath(); ctx.arc(14,-10,1.4,0,7); ctx.fill(); // frosting smear
+  // crown in round 3+
+  if(round>=3){ ctx.fillStyle='#ffc94d'; ctx.beginPath(); ctx.moveTo(-14,-55); ctx.lineTo(-9,-65); ctx.lineTo(-3,-56); ctx.lineTo(3,-65); ctx.lineTo(9,-56); ctx.lineTo(14,-65); ctx.lineTo(14,-51); ctx.lineTo(-14,-51); ctx.closePath(); ctx.fill(); }
+  // name tag on the belly
+  ctx.fillStyle='white'; ctx.beginPath(); ctx.roundRect(-30,40,60,11,3); ctx.fill(); ctx.fillStyle='#142433'; ctx.font='800 7.5px Quicksand'; ctx.textAlign='center'; ctx.fillText('MEAN BENNY R'+round,0,48); ctx.textAlign='left';
+  ctx.restore();
+  // "NOM!" while he takes a bite + windup warning
+  if(eating>0.55){ ctx.fillStyle='#fff'; ctx.strokeStyle='rgba(0,0,0,.25)'; ctx.font='900 15px Quicksand'; ctx.textAlign='center'; ctx.fillText('NOM!',benny.x-58,benny.y-38); ctx.textAlign='left'; }
+  if(benny.windup>0){ ctx.fillStyle='#ffea00'; ctx.font='900 22px Quicksand'; ctx.textAlign='center'; ctx.fillText('!',benny.x,benny.y-72); ctx.textAlign='left'; }
+}
+
+function loop(ts){
+  const dt=Math.min(0.033,(ts-lastTime)/1000||0.016); lastTime=ts;
+  update(dt); draw(); requestAnimationFrame(loop);
+}
+updateHUD(); renderScoreboard();
+(function(){ var cb=document.getElementById('clearBoardBtn'); if(cb) cb.onclick=function(){ savedScores=[]; persistScores(); renderScoreboard(); toast('🗑️ Score Board cleared'); }; })();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
