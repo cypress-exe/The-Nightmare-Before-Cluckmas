@@ -2,6 +2,7 @@
 //   1  inside the house          3  the shed
 //   2  the invasion              4  Mum and Dad go into the portal
 //   5  Jellyfish Central         6  Jellyfish Central, standing by the portal (no tumble)
+//   7  Jelly Mama (scene 7.1)
 
 const STORY_SCENES = {
     1: ["InsideHouseScene"],
@@ -10,6 +11,7 @@ const STORY_SCENES = {
     4: ["PortalScene"],
     5: ["JellyfishCentralScene"],
     6: ["JellyfishCentralScene", { from: "hallway" }],
+    7: ["JellyMamaScene"],
 };
 
 export function jumpToScene(game, number) {
@@ -28,4 +30,4 @@ export function jumpToScene(game, number) {
     }
     game.scene.start(...target);
     return true;
-}
+}

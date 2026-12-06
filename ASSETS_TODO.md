@@ -72,10 +72,16 @@ light-blocking come from the walls layer (`solid.png`).
 
 Exported but not used yet: the pan (`items/pan`) and egg yolk (`items/egg-yolk`).
 
-## The Lair (not built)
+## Scene 7.1: Jelly Mama (in the Lair)
 
-Art exported, not used yet: `scenes/the-lair` (1169x796, layers: background, green-portal, walls),
-a purple cave with the green portal on its left.
+| What | Where | Placeholder right now | Needs |
+|---|---|---|---|
+| Booting up / glitching | `systems/JellyComputer.js` (`bootUp`, `glitch`) | Flicker, 0s and 1s drawn as text, a shudder | Optional: sound, art |
+| Cables from the ceiling | `JellyMamaScene.js` (`drawCables`) | Dark curves drawn in code | Optional: cable art |
+| Dad coming out of / going into the portal | `JellyMamaScene.js` (`tumbleOut`, `intoPortal`) | Dad spinning and growing / shrinking | Optional |
+| The portal coming down to the floor | `JellyMamaScene.js` (`lowerPortal`) | The portal layer slides down (my idea: Mama's override) | Optional |
+| Jelly Mama's mini-game | `JellyMamaScene.js` (`miniGameCard`) | A "Coming soon" card | The mini-game itself (not designed yet) |
+| What comes after | `JellyMamaScene.js` (`conversation`) | A white flash, then nothing (TODO: Scene 8) | Scene 8 |
 
 ## Everywhere
 

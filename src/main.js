@@ -8,6 +8,7 @@ import { ShedScene } from "./scenes/ShedScene";
 import { TitleCardScene } from "./scenes/TitleCardScene";
 import { PortalScene } from "./scenes/PortalScene";
 import { JellyfishCentralScene } from "./scenes/JellyfishCentralScene";
+import { JellyMamaScene } from "./scenes/JellyMamaScene";
 import { UIScene } from "./scenes/UIScene";
 import { jumpToScene } from "./scenes/sceneJump";
 import { VIEW_WIDTH, VIEW_HEIGHT, RENDER_SCALE } from "./view";
@@ -43,6 +44,7 @@ const config = {
         TitleCardScene,
         PortalScene,
         JellyfishCentralScene,
+        JellyMamaScene,
         CreditsScene,
         UIScene, // keep last: it draws on top of the other scenes
     ]
@@ -58,4 +60,4 @@ window.addEventListener("keydown", (event) => {
     } else if (/^[0-9]$/.test(event.key) && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
         jumpToScene(game, Number(event.key));
     }
-});
+});

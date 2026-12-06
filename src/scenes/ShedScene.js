@@ -1,7 +1,7 @@
-import { Scene, Geom } from "phaser";
+import { Scene } from "phaser";
 import { VIEW_WIDTH, VIEW_HEIGHT, setupCamera } from "../view";
 import { openUI } from "./UIScene";
-import { addBackdrop } from "../systems/backdrop";
+import { addBackdrop, artRect } from "../systems/backdrop";
 import { addSnow } from "../systems/snow";
 import { Character } from "../systems/Character";
 import { Cutscene } from "../systems/Cutscene";
@@ -460,14 +460,6 @@ export class ShedScene extends Scene {
     tween(config) {
         return new Promise((resolve) => this.tweens.add({ ...config, onComplete: resolve }));
     }
-}
-
-// A rectangle in a backdrop's art pixels, in view pixels
-function artRect(backdrop, { x, y, width, height }) {
-    const s = backdrop.scaleX;
-    const left = backdrop.x - backdrop.displayWidth * backdrop.originX;
-    const top = backdrop.y - backdrop.displayHeight * backdrop.originY;
-    return new Geom.Rectangle(left + x * s, top + y * s, width * s, height * s);
 }
 
 function quadratic(start, control, end, t) {

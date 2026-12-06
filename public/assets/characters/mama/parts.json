@@ -44,6 +44,36 @@
                 417,
                 232
             ]
+        },
+        {
+            "name": "face-displeased",
+            "file": "parts/face-displeased.png",
+            "bbox": [
+                304,
+                156,
+                421,
+                230
+            ]
+        },
+        {
+            "name": "face-sad",
+            "file": "parts/face-sad.png",
+            "bbox": [
+                314,
+                163,
+                419,
+                230
+            ]
+        },
+        {
+            "name": "face-sympathetic",
+            "file": "parts/face-sympathetic.png",
+            "bbox": [
+                307,
+                170,
+                434,
+                225
+            ]
         }
     ]
 }

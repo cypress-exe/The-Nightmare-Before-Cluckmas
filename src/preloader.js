@@ -19,6 +19,9 @@ export class Preloader extends Phaser.Scene {
         this.load.image("shed-wall", "scenes/shed/layers/scene.png");
         this.load.image("shed-inside", "scenes/shed/layers/inside.png");
         this.load.image("shed-door", "scenes/shed/layers/door.png");
+        this.load.image("lair-background", "scenes/the-lair/layers/background.png");
+        this.load.image("lair-green-portal", "scenes/the-lair/layers/green-portal.png");
+        this.load.image("lair-walls", "scenes/the-lair/layers/walls.png");
 
         // Portals and items
         this.load.image("sky-portal", "portals/sky-portal/sky-portal.png");
