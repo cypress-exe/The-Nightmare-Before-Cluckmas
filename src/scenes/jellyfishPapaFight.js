@@ -98,6 +98,7 @@ export class PapaFight {
             await cs.wait(500);
             // The whole room first...
             await scene.panTo(artPoint(PAPA_ROOM.view), { zoom: 1, duration: 2000 });
+            this.startFireSound(0.3);          // quiet while we look around
             await cs.wait(1200);
 
             // ...then Jane, fried in the pan...
@@ -242,7 +243,8 @@ export class PapaFight {
     // The fire crackling, on a loop until Dad's out of here (the scene ending stops it)
     startFireSound(volume) {
         const scene = this.scene;
-        if (this.fireSound || !scene.cache.audio.exists("fire")) return;
+        if (this.fireSound) { this.fireSound.setVolume(volume); return; }   // already crackling: just change the level
+        if (!scene.cache.audio.exists("fire")) return;
         this.fireSound = scene.sound.add("fire", { loop: true, volume });
         this.fireSound.play();
         scene.events.once("shutdown", () => this.fireSound?.destroy());
