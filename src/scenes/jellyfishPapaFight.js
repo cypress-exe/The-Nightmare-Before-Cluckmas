@@ -6,6 +6,7 @@ import { Pointer } from "../systems/pointer";
 import { BossBar, showBanner } from "../systems/bossUI";
 import { makeCan, flicker } from "./jellyfishBasement";
 import { art, artPoint, PAPA_ROOM, PAPA_FIGHT, DAD_HEIGHT } from "./jellyfishLayout";
+import { addLoop, playMusic, stopMusic, volumeOf } from "../systems/audio";
 
 // Jelly Mama's voice, out of nowhere ("Beep. Boop.")
 const MAMA_BINARY = "01000010 01100101 01100101 01110000 00101110 00100000 01000010 01101111 01101111 01110000 00101110";
@@ -88,6 +89,7 @@ export class PapaFight {
         const cs = scene.cs;
         this.stage = "reveal";
         scene.hint.hide();
+        playMusic(scene, "jellyfish-central", { fadeIn: 6000 });
         const fire = artPoint(PAPA_ROOM.fire);
         scene.lighting.reveal(fire.x, fire.y, 700);
         scene.lighting.reveal(art(PAPA_ROOM.cage.x), art(PAPA_ROOM.cage.y), 400);
@@ -98,13 +100,15 @@ export class PapaFight {
             await cs.wait(500);
             // The whole room first...
             await scene.panTo(artPoint(PAPA_ROOM.view), { zoom: 1, duration: 2000 });
-            this.startFireSound(0.3);          // quiet while we look around
+            this.startFireSound(0.5);          // quiet while we look around
             await cs.wait(1200);
 
             // ...then Jane, fried in the pan...
             const pan = artPoint(PAPA_FIGHT.pan);
             await scene.panTo({ x: this.egg.x, y: pan.y - 20 }, { zoom: CLOSE_UP, duration: 1800 });
-            scene.playSound("egg-frying", { volume: 0.6 });
+            // Cracked into the pan, then sizzling
+            scene.playSound("egg-crack");
+            scene.time.delayedCall(500, () => scene.playSound("egg-frying", { scoped: true }));
             const jane = this.point({ x: this.egg.x, y: this.egg.y - this.egg.displayHeight - 3, label: "Jane", color: CHARACTERS.jane.color });
             await cs.wait(1800);
             await cs.say("dad", "Jane...?");
@@ -159,13 +163,13 @@ export class PapaFight {
     async mamaOverrides(carriers) {
         const scene = this.scene;
         const { mum } = scene.cast;
-        scene.playSound("mama-beep", { volume: 0.7 });
+        scene.playSound("mama-beep-happy");
         await scene.cs.say("mama", MAMA_BINARY, { voice: "computer" });
         carriers.forEach((d) => {
             this.spark(scene.swarm.wireEnd(d));
             scene.swarm.cut(d);
         });
-        scene.playSound("powering-down", { volume: 0.5 });
+        scene.playSound("powering-down", { scoped: true });
         await scene.cs.wait(900);
         // The drones fly down, gently, and let her go (the camera follows her all the way): across
         // to the right first, then straight down, well clear of the spit and the fire
@@ -221,7 +225,7 @@ export class PapaFight {
         await new Promise((resolve) => scene.tweens.add({ targets: mum, y: bed, duration: 650, ease: "Quad.In", onComplete: resolve }));
 
         // Into the flames: a burst of fire, and what's left of her is cooked
-        this.startFireSound(0.6);
+        this.startFireSound(1);
         scene.cameras.main.shake(350, 0.007);
         const flash = scene.add.circle(x, bed - 20, 18, 0xffb040, 0.95).setBlendMode(BlendModes.ADD).setDepth(scene.depth.roast + 0.6);
         scene.tweens.add({ targets: flash, scale: 4, alpha: 0, duration: 700, onComplete: () => flash.destroy() });
@@ -240,14 +244,11 @@ export class PapaFight {
         arrow.destroy();
     }
 
-    // The fire crackling, on a loop until Dad's out of here (the scene ending stops it)
-    startFireSound(volume) {
-        const scene = this.scene;
-        if (this.fireSound) { this.fireSound.setVolume(volume); return; }   // already crackling: just change the level
-        if (!scene.cache.audio.exists("fire")) return;
-        this.fireSound = scene.sound.add("fire", { loop: true, volume });
-        this.fireSound.play();
-        scene.events.once("shutdown", () => this.fireSound?.destroy());
+    // The fire crackling, on a loop until Dad's out of here (the scene ending stops it).
+    // level scales its mix volume (in audio.js): 1 is the full roar.
+    startFireSound(level) {
+        if (this.fireSound) { this.fireSound.setVolume(volumeOf("fire", level)); return; }   // already crackling: just change the level
+        this.fireSound = addLoop(this.scene, "fire", { volume: level });
     }
 
     // Flames leaping up from (x, y) for a while, in front of things
@@ -371,7 +372,7 @@ export class PapaFight {
         if (!scene.swarm.wired.has(drone)) return;
         this.spark(scene.swarm.wireEnd(drone));
         scene.swarm.cut(drone);
-        scene.playSound("powering-down", { volume: 0.5 });
+        scene.playSound("powering-down", { scoped: true });
         scene.cameras.main.shake(150, 0.004);
         drone.swoop?.stop();
         this.swooping.delete(drone);
@@ -496,7 +497,7 @@ export class PapaFight {
     setPapaOnFire() {
         const scene = this.scene;
         const papa = scene.papa;
-        this.startFireSound(0.6);
+        this.startFireSound(1);
         scene.cameras.main.shake(400, 0.006);
         papa.rig.list.forEach((p) => p.setTint(0xff8a3a));
         this.fireLight = scene.lighting.addLight({ follow: papa, offsetY: -80, radius: 420, intensity: 1, flicker: 0.25, glow: 0xff6a1a, glowAlpha: 0.45 });
@@ -602,6 +603,7 @@ export class PapaFight {
         });
         // In through the portal
         scene.tweens.add({ targets: [dad, scene.meter.graphics, ...(withMum ? [mum] : [])], alpha: 0, duration: 450 });
+        stopMusic({ scene, fade: 1200 });
         await scene.cs.fadeOut(1200);
     }
 

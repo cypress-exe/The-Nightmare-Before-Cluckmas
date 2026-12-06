@@ -7,6 +7,7 @@ import { Character } from "../systems/Character";
 import { Cutscene } from "../systems/Cutscene";
 import { SkyPortal } from "../systems/portal";
 import { DroneSwarm } from "../systems/drones";
+import { FOOTSTEPS, playMusic, playSound } from "../systems/audio";
 
 // Positions in view pixels (960x540), measured from the outside-house art (more in outsideLayout.js)
 const HOUSE_DOOR_X = 220;   // the family comes out of the big house's door
@@ -31,6 +32,7 @@ export class OutsideHouseScene extends Scene {
     }
 
     async create() {
+        playMusic(this, "town-and-title");
         addOutsideHouse(this);
 
         // The portal (closed until Scene 2) and the drones' wires sit behind the family
@@ -102,16 +104,16 @@ export class OutsideHouseScene extends Scene {
             (async () => {
                 // Jane is held in front of Mum, so stop short of the spot in the direction she's walking
                 const dir = SPOTS.jane > mum.x ? 1 : -1;
-                await mum.walkTo(SPOTS.jane - dir * mum.carry_offset.x);
+                await mum.walkTo(SPOTS.jane - dir * mum.carry_offset.x, {}, FOOTSTEPS);
                 mum.carry(null);
                 await cs.wait(250);
-                await mum.walkTo(SPOTS.mum);
+                await mum.walkTo(SPOTS.mum, {}, FOOTSTEPS);
             })(),
             (async () => {
                 await cs.wait(400);
-                await dad.walkTo(SPOTS.dad);
+                await dad.walkTo(SPOTS.dad, {}, FOOTSTEPS);
             })(),
-            joe.walkTo(SPOTS.joe),
+            joe.walkTo(SPOTS.joe, {}, FOOTSTEPS),
         ]);
         dad.face("right");
         mum.face("left");
@@ -134,6 +136,7 @@ export class OutsideHouseScene extends Scene {
         const { dad, mum, joe, jane } = this.cast;
 
         // The ground begins to shake and a portal starts to appear in the sky
+        playSound(this, "rumble", { scoped: true });
         await Promise.all([
             this.groundShake(cs),
             (async () => {
@@ -161,13 +164,13 @@ export class OutsideHouseScene extends Scene {
 
         // Mum rushes toward the shed
         // (it's off to the left, past the houses)
-        const mum_run = mum.walkTo(-80, { speed: 260 });
+        const mum_run = mum.walkTo(-80, { speed: 260 }, FOOTSTEPS);
         await cs.wait(350);
         // Dad picks up Joe, puts him on his back, and takes off after her
-        await dad.walkTo(joe.x - 24, { speed: 220 });
+        await dad.walkTo(joe.x - 24, { speed: 220 }, FOOTSTEPS);
         dad.face("left").carryOnBack(joe);
         await cs.wait(250);
-        const dad_run = dad.walkTo(-80, { speed: 230 });
+        const dad_run = dad.walkTo(-80, { speed: 230 }, FOOTSTEPS);
 
         await cs.say(["dad", "joe"], "Where are you going?");
         await cs.say("mum", "The shed.");
@@ -199,7 +202,7 @@ export class OutsideHouseScene extends Scene {
 
         // Jane wriggles while they carry her off; Mum takes a few steps after her
         const wriggle = this.tweens.add({ targets: jane, angle: { from: -14, to: 14 }, duration: 170, yoyo: true, repeat: -1, ease: "Sine.InOut" });
-        mum.walkTo(mum.x - 40, { speed: 150 }).then(() => mum.face("left"));
+        mum.walkTo(mum.x - 40, { speed: 150 }, FOOTSTEPS).then(() => mum.face("left"));
 
         // Up they go, swaying, to just under the portal...
         await Promise.all([
@@ -209,7 +212,7 @@ export class OutsideHouseScene extends Scene {
         ]);
         // ...and through it
         await this.portal.swallow([grabber, escort, dead], { duration: 900 });
-        this.sound.play("portal-enter-exit", { volume: 1 });
+        playSound(this, "portal-enter-exit");
         wriggle.remove();
         [grabber, escort, dead].forEach((d) => this.swarm.cut(d));
     }
@@ -249,7 +252,7 @@ export class OutsideHouseScene extends Scene {
         return new Promise((resolve) => {
             this.time.delayedCall(delay, async () => {
                 this.tweens.add({ targets: character, alpha: 1, duration: 400 });
-                if (x !== null) await character.walkTo(x);
+                if (x !== null) await character.walkTo(x, {}, FOOTSTEPS);
                 resolve();
             });
         });

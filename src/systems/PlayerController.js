@@ -1,6 +1,7 @@
 import { Input } from "phaser";
 import { COLORS, textStyle } from "../fonts";
 import { VIEW_WIDTH } from "../view";
+import { playSound } from "./audio";
 
 // Lets the player walk a Character left/right and interact with things.
 //
@@ -100,8 +101,8 @@ export class PlayerController {
 
         const options = this.footsteps.filter((k) => k !== this.lastFootstep);
         this.lastFootstep = options[Math.floor(Math.random() * options.length)];
-        this.scene.sound.play(this.lastFootstep, {
-            volume: 0.4 + Math.random() * 0.1,
+        playSound(this.scene, this.lastFootstep, {
+            volume: 0.9 + Math.random() * 0.2,
             detune: Math.random() * 300 - 150,
         });
     }

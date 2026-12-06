@@ -1,4 +1,5 @@
 import { GameObjects } from "phaser";
+import { playSound } from "./audio";
 
 // The safe art is 204x165: "body" (the front, with its door) and "dial" (the three-spoke handle).
 const ART_WIDTH = 204;
@@ -67,8 +68,10 @@ export class Safe extends GameObjects.Container {
         });
     }
 
-    // The heavy door swings slowly open towards the viewer
+    // The heavy door swings slowly open towards the viewer. The smaller the safe, the higher it sounds.
     open(duration = 420) {
+        const size = Math.min(1, this.safe_height / 50);
+        playSound(this.scene, "safe-open", { volume: 0.85 + 0.15 * size, detune: (1 - size) * 700 });
         return new Promise((resolve) => {
             this.scene.tweens.add({
                 targets: this.door,

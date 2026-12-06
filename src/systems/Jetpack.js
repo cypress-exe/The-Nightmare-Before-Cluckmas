@@ -1,4 +1,5 @@
 import { GameObjects } from "phaser";
+import { volumeOf } from "./audio";
 
 // The jetpack art is a 183x340 canvas: the pack itself is the top 228px and the flames hang below.
 const PACK_HEIGHT = 228;
@@ -81,9 +82,7 @@ export class Jetpack extends GameObjects.Container {
 
         // Sounds
         if (on) {
-            this.thrustSound ??= this.scene.sound.add(
-                "jetpack_fire", { loop: true, volume: 0.4 }
-            );
+            this.thrustSound ??= this.scene.sound.add("jetpack_fire", { loop: true, volume: volumeOf("jetpack_fire") });
             if (!this.thrustSound.isPlaying) {
                 // Don't restart if already running
                 this.thrustSound.play();

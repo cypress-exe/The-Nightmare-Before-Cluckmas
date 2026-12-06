@@ -9,6 +9,7 @@ import { PlayerController } from "../systems/PlayerController";
 import { Hint } from "../systems/hint";
 import { Jetpack } from "../systems/Jetpack";
 import { Safe } from "../systems/Safe";
+import { playMusic, playSound } from "../systems/audio";
 
 // The shed door in the shed art's pixels (from public/assets/scenes/shed/layers.json)
 const DOOR_ART = { x: 928, y: 518, width: 127, height: 185 };
@@ -45,6 +46,7 @@ export class ShedScene extends Scene {
     }
 
     async create() {
+        playMusic(this, "town-and-title");
         // The ground in the shed art is see-through, so snow goes behind it
         this.add.rectangle(VIEW_WIDTH / 2, 440, VIEW_WIDTH * 3, VIEW_HEIGHT, 0xffffff).setOrigin(0.5, 0);
         // The shed wall, the inside of the shed over it (seen when the door's open), then the door
@@ -203,7 +205,7 @@ export class ShedScene extends Scene {
     // The door swings open towards the viewer (squashed against the wall, showing its darker back),
     // or shut again
     swingDoor(open, duration = 300) {
-        this.sound.play("door-open");
+        playSound(this, "door-open");
         const full = this.door.scaleY;
         return this.tween({
             targets: this.door,
@@ -320,7 +322,7 @@ export class ShedScene extends Scene {
 
     // Shovel strokes: the blade goes in, dirt flies onto the pile, and the hole grows
     async dig(character, shovel, strokes) {
-        this.sound.play("digging");
+        playSound(this, "digging");
         const rest = { y: shovel.y, angle: shovel.angle };
         for (let i = 1; i <= strokes; i++) {
             // Tips upright and drives the blade into the ground in front

@@ -3,6 +3,7 @@ import { COLORS, HEX, textStyle, titleStyle } from "../fonts";
 import { VIEW_WIDTH, VIEW_HEIGHT, setupCamera } from "../view";
 import { CHARACTERS, VOICES } from "../characters";
 import { addSnow } from "../systems/snow";
+import { currentMusic, fadeMusic, playMusic, stopMusic, volumeOf } from "../systems/audio";
 
 // The cast, in order of appearance. Portraits are each character's full art (loaded as "<key>-portrait"),
 // drawn at about the size they are in the game, or just the `layers` listed (parts, as "<key>-<part>")
@@ -60,6 +61,7 @@ const CREATORS_SLOWDOWN = 0.6;
 const RAMP = 90;
 const SONG_SECONDS = 115;           // fallback, if the song's length can't be read
 const LAND_BEFORE_END = 5;          // seconds before the song ends that the last line lands
+const MIN_SONG_LEFT = 60;           // seconds: less than this left of Scene 9's song, start the short one instead
 const MIN_REPEATS = 1;              // the credits always start over at least once (that's the joke)
 const MAX_REPEATS = 6;
 
@@ -86,16 +88,22 @@ export class CreditsScene extends Scene {
         this.cameras.main.setBackgroundColor(HEX.ink);
         addSnow(this);
 
-        this.music = this.sound.add("credits-music", { volume: 0 });
-        this.music.play();
-        this.tweens.add({ targets: this.music, volume: 0.6, duration: 2000 });
+        // The long version of the song is already going if Scene 9 started it: carry on with it (turned
+        // up, now it's all there is), and roll the credits over what's left of it. Otherwise (the
+        // stupid death, or from the menu) the short version, from the top. Not looped: the credits
+        // keep rolling only while the song does.
+        const playing = currentMusic();
+        if (playing?.key === "credits-music-long" && playing.duration - playing.seek > MIN_SONG_LEFT) {
+            this.music = playing;
+            fadeMusic(this, volumeOf("credits-music"), 2000);
+        } else {
+            this.music = playMusic(this, "credits-music", { loop: false, fadeIn: 2000 });
+        }
+        this.song_start = this.music.isPlaying ? this.music.seek : 0;
         // Sounds belong to the whole game, not the scene, so stop it ourselves when leaving
-        this.events.once("shutdown", () => {
-            this.music.stop();
-            this.music.destroy();
-        });
+        this.events.once("shutdown", () => stopMusic());
         const song = this.music.duration > 0 ? this.music.duration : SONG_SECONDS;
-        const seconds = song - LAND_BEFORE_END;
+        const seconds = song - this.song_start - LAND_BEFORE_END;
 
         // Build the column with as many repeats as it takes to roll at about the target pace
         const start_y = VIEW_HEIGHT + 20;
@@ -263,7 +271,7 @@ export class CreditsScene extends Scene {
     update(time, delta) {
         if (this.finished) return;
         // Kept in step with the song (or the clock, if the song isn't playing)
-        this.elapsed = this.music.isPlaying ? this.music.seek : this.elapsed + delta / 1000;
+        this.elapsed = this.music.isPlaying ? this.music.seek - this.song_start : this.elapsed + delta / 1000;
         this.credits.y = this.start_y - this.timeline.distanceAt(this.elapsed);
         if (this.credits.y <= this.scroll_end_y) {
             this.credits.y = this.scroll_end_y;

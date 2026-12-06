@@ -23,7 +23,7 @@ and need final assets. Update it as placeholders are added or replaced.
 | Drone spirit | `systems/drones.js` (`kill`) | Glowing white copy of the drone, then a drawn spark that runs up the wire | Spirit art |
 | Drones grabbing Jane | `OutsideHouseScene.js` (`invasion`) | Drone just hangs over Jane | Optional: grabbing pose |
 | Joe on Dad's back | `Character.carryOnBack` | Joe placed on Dad's back | Piggyback pose |
-| Ground shake | `OutsideHouseScene.js` (`groundShake`) | Camera shake only | Rumble sound |
+| Ground shake | `OutsideHouseScene.js` (`groundShake`) | Camera shake, with `foreboding_rumble.mp3` | Done |
 
 ## Scene 3: the shed
 
@@ -105,7 +105,7 @@ light-blocking come from the walls layer (`solid.png`).
 
 | What | Where | Placeholder right now | Needs |
 |---|---|---|---|
-| Booting up / glitching | `systems/JellyComputer.js` (`bootUp`, `glitch`) | Flicker, 0s and 1s drawn as text, a shudder | Optional: sound, art |
+| Booting up / glitching | `systems/JellyComputer.js` (`bootUp`, `glitch`) | Flicker, 0s and 1s drawn as text, a shudder; the hum swells up while it boots, and she beeps in her mood | Optional: art, a glitch sound |
 | Cables from the ceiling | `JellyMamaScene.js` (`drawCables`) | Dark curves drawn in code | Optional: cable art |
 | Dad coming out of / going into the portal | `JellyMamaScene.js` (`tumbleOut`, `intoPortal`) | Dad spinning and growing / shrinking | Optional |
 | The portal coming down to the floor | `JellyMamaScene.js` (`lowerPortal`) | The portal layer slides down (my idea: Mama's override) | Optional |
@@ -122,7 +122,7 @@ light-blocking come from the walls layer (`solid.png`).
 | The portal closing | `EndingScene.js` (`closePortal`) | The portal shrinks away | Optional |
 | Coming out of the portal | `EndingScene.js` (`comeHome`) | Dad flies down with Mum held beside him | Scene 8 decides who's there (`{ ending: 3 }` or `2`) |
 | Cast portraits | `CreditsScene.js` (`CAST`) | Each character's whole art (`characters/<key>/<key>.png`) | Add any new characters (e.g. from Scenes 5-6) to `CAST` |
-| Credits music | `sounds/music/roll_credits.mp3` | Trimmed to 1:55 (two repeats of the main theme cut out; the original is in git history) | Done |
+| Credits music | `sounds/music/roll_credits_long.mp3` (2:20, one repeat of the theme cut; starts in Scene 9 and carries on into the credits) and `roll_credits.mp3` (1:55, two repeats cut; for credits that start cold, e.g. the stupid death). The original is in git history (before 48d27da) | Done |
 
 ## Everywhere
 
@@ -130,5 +130,5 @@ light-blocking come from the walls layer (`solid.png`).
 |---|---|---|
 | Walking | Legs swing (Character.js); egg and drones bob/waddle | Optional: walk cycles |
 | Speaking marker | Triangle drawn in code | Optional: speech marker art |
-| Sound effects | Only in Scene 8 so far (frying, drones powering down, Mama's beep, fire), plus the credits music | Footsteps, portal, drones, jetpack, etc. (the files are in `sounds/sfx`) |
-| Music in the story scenes | None | Scene music (e.g. `town_and_title_screen.mp3`) |
+| Sound effects | Every file in `sounds/sfx` is wired up except `clock_ticking_*`, `digging_full`, `generic_click` and `pause`. The list and mix volumes are in `systems/audio.js`; run `tools/normalize-audio.sh` after adding or replacing a file | Optional: the splat, the zap, Mum's cluck |
+| Music in the story scenes | `town_and_title_screen` (Scenes 1-4), `jellyfish_central` (Scenes 5-8, carrying on through the lair in 7.1; if Scene 8 starts without it, it fades in under the reveal), the credits song (Scene 9 and the credits). `yay_benny_boy_song.mp3` is for Jelly Mama's mini-game (not built yet) | Optional: menu music |

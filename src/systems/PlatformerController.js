@@ -1,7 +1,10 @@
 import { Input } from "phaser";
 import { PlayerController } from "./PlayerController";
 import { JETPACK_TUNING, makeBody, stepBody, isFatalLanding } from "./jetpackPhysics";
-import { stepClimb } from "./ladder";
+import { stepClimb, CLIMB_SPEED } from "./ladder";
+import { playSound } from "./audio";
+
+const CREAK_DISTANCE = 75;     // climbed per creak of the ladder (world units)
 
 // The player controls for levels with floors, gravity and a jetpack (Jellyfish Central).
 // The movement rules are in jetpackPhysics.js; this reads the keys and moves the Character.
@@ -40,6 +43,7 @@ export class PlatformerController extends PlayerController {
         this.thrusting = false;
         this.ladders = [];
         this.knockedUntil = 0;      // scene time until which a knockback has control
+        this.climbTravel = CREAK_DISTANCE;
         this.body = makeBody({ x: character.x, y: character.y, halfWidth, height: character.displayHeight, maxFuel });
 
         const K = Input.Keyboard.KeyCodes;
@@ -95,6 +99,21 @@ export class PlatformerController extends PlayerController {
         this.onThrust?.(on);
     }
 
+    // The ladder creaks while he's climbing it: as he starts, then every CREAK_DISTANCE
+    creak(climbing, dt) {
+        if (!climbing) {
+            this.climbTravel = CREAK_DISTANCE;
+            return;
+        }
+        this.climbTravel += CLIMB_SPEED * dt;
+        if (this.climbTravel < CREAK_DISTANCE) return;
+        this.climbTravel = 0;
+        playSound(this.scene, "ladder-creak", {
+            volume: 0.85 + Math.random() * 0.3,
+            detune: Math.random() * 400 - 200,
+        });
+    }
+
     update(time, delta) {
         if (!this.enabled) return;
         const keys = this.keys;
@@ -138,6 +157,7 @@ export class PlatformerController extends PlayerController {
         if (move !== 0 && !knocked) c.face(move < 0 ? "left" : "right");
         // Climbing swings his legs like walking, while he's moving
         c.walking = (b.onGround && move !== 0) || (climb.climbing && input.climb !== 0);
+        this.creak(climb.climbing && input.climb !== 0, dt);
         this.setThrusting(result.thrusting);
 
         if (result.landed) {

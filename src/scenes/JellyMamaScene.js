@@ -9,6 +9,7 @@ import { PlayerController } from "../systems/PlayerController";
 import { Hint } from "../systems/hint";
 import { Jetpack } from "../systems/Jetpack";
 import { JellyComputer } from "../systems/JellyComputer";
+import { playMusic } from "../systems/audio";
 
 // The green portal in the lair art's pixels (from public/assets/scenes/the-lair/layers.json)
 const PORTAL_ART = { x: 65, y: 224, width: 203, height: 322 };
@@ -38,6 +39,8 @@ export class JellyMamaScene extends Scene {
     }
 
     async create() {
+        // The same music as Jellyfish Central, carrying on through the portal and back
+        playMusic(this, "jellyfish-central", { fadeIn: 2000 });
         this.add.rectangle(0, 0, VIEW_WIDTH, VIEW_HEIGHT, CAVE_COLOR).setOrigin(0);
         const cave = addBackdrop(this, "lair-background");
         addBackdrop(this, "lair-walls");

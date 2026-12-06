@@ -1,11 +1,21 @@
 import { BlendModes, GameObjects } from "phaser";
 import { RENDER_SCALE } from "../view";
+import { addLoop, playSound, volumeOf } from "./audio";
 
 // Jelly Mama's art (characters/mama) is in layers: frame, text-panel (BEEP • • BOOP), screen (the
 // jellyfish), face (her neutral eyes and mouth), and a face for each mood: face-displeased,
 // face-sympathetic, face-sad. Sizes and boxes come from its parts.json.
 const OFF_COLOR = 0x17141d;     // a dead screen
 const CODE_COLOR = "#7dff9a";   // the 0s and 1s racing across the screen while it thinks
+// Her beep for each mood
+const BEEPS = {
+    neutral: "mama-beep-happy",
+    sympathetic: "mama-beep-happy",
+    displeased: "mama-beep-angry",
+    sad: "mama-beep-sad",
+};
+const BEEP_GAP = 1500;          // ms: a line straight after a mood beep doesn't beep again
+const BOOT_HUM = 2;             // how much louder she hums while she boots (her scream to life)
 
 // A computer like Jelly Mama, positioned by its bottom middle (like Characters), so it stands on
 // the floor at y. Starts switched off.
@@ -16,7 +26,8 @@ const CODE_COLOR = "#7dff9a";   // the 0s and 1s racing across the screen while 
 //   await mama.glitch();          // a burst of static
 //
 // It has setSpeaking() like a Character, so it can go in a Cutscene's cast: her BEEP BOOP panel
-// lights up while she talks.
+// lights up while she talks. Once she's on she hums, and beeps (in her mood) when she starts a
+// line or her face changes.
 export class JellyComputer extends GameObjects.Container {
     constructor(scene, x, y, { height = 130 } = {}) {
         super(scene, x, y);
@@ -28,6 +39,7 @@ export class JellyComputer extends GameObjects.Container {
         this.computer_height = height;
         this.mood = "neutral";
         this.on = false;
+        this.beeped_at = -Infinity;
 
         const layer = (part) => scene.add.image(0, 0, `mama-${part}`).setOrigin(0.5, 1).setScale(s);
         this.frame = layer("frame");
@@ -83,6 +95,9 @@ export class JellyComputer extends GameObjects.Container {
     async bootUp() {
         const scene = this.scene;
         const x = this.x;
+        // The hum swells up as she boots, and settles once she's done thinking
+        this.hum = addLoop(scene, "mama-hum", { volume: 0 });
+        if (this.hum) scene.tweens.add({ targets: this.hum, volume: volumeOf("mama-hum", BOOT_HUM), duration: 1200 });
         for (const ms of [70, 90, 60, 160]) {
             this.screen_cover.setAlpha(0.15);
             await this.wait(ms);
@@ -99,6 +114,7 @@ export class JellyComputer extends GameObjects.Container {
         await this.wait(2200);
 
         // Done thinking
+        if (this.hum) scene.tweens.add({ targets: this.hum, volume: volumeOf("mama-hum"), duration: 900 });
         shaking.remove();
         flashing.remove();
         this.setX(x);
@@ -128,6 +144,7 @@ export class JellyComputer extends GameObjects.Container {
         this.speaking_tween = null;
         this.panel_glow.setAlpha(0);
         if (on && this.on) {
+            if (this.scene.time.now - this.beeped_at > BEEP_GAP) this.beep();
             this.speaking_tween = this.scene.tweens.add({
                 targets: this.panel_glow,
                 alpha: { from: 0.05, to: 0.45 },
@@ -141,6 +158,10 @@ export class JellyComputer extends GameObjects.Container {
 
     // Swaps her face, with a quick flicker. Returns a promise for when it's done.
     async setMood(mood) {
+        if (this.on && mood !== this.mood) {
+            this.mood = mood;
+            this.beep();
+        }
         this.mood = mood;
         const face = mood === "neutral" ? "mama-face" : `mama-face-${mood}`;
         for (const ms of [60, 50]) {
@@ -150,6 +171,11 @@ export class JellyComputer extends GameObjects.Container {
             await this.wait(ms);
         }
         this.face.setTexture(this.scene.textures.exists(face) ? face : "mama-face");
+    }
+
+    beep() {
+        this.beeped_at = this.scene.time.now;
+        playSound(this.scene, BEEPS[this.mood] ?? BEEPS.neutral);
     }
 
     // A burst of static: the face flickers, a flash of code, and a shudder

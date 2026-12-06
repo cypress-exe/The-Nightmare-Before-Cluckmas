@@ -8,6 +8,7 @@ import { Cutscene } from "../systems/Cutscene";
 import { openUI } from "./UIScene";
 import { SkyPortal } from "../systems/portal";
 import { Jetpack } from "../systems/Jetpack";
+import { FOOTSTEPS, playMusic } from "../systems/audio";
 
 // The same photo spots as Scene 1 (see OutsideHouseScene): Dad and Mum in the middle, by the tree
 const SPOTS = { jane: 392, dad: 448, mum: 588, joe: 652 };
@@ -33,6 +34,7 @@ export class EndingScene extends Scene {
     }
 
     async create() {
+        playMusic(this, "credits-music-long", { loop: false, fadeIn: 3000 });
         addOutsideHouse(this);
         this.portal = new SkyPortal(this, PORTAL.x, PORTAL.y).showOpen();
 
@@ -71,10 +73,10 @@ export class EndingScene extends Scene {
 
         // To the tree, to the same spots as last night's photo
         await Promise.all([
-            dad.walkTo(SPOTS.dad, { speed: 90 }),
+            dad.walkTo(SPOTS.dad, { speed: 90 }, FOOTSTEPS),
             mum ? (async () => {
                 await cs.wait(300);
-                await mum.walkTo(SPOTS.mum, { speed: 90 });
+                await mum.walkTo(SPOTS.mum, { speed: 90 }, FOOTSTEPS);
             })() : null,
         ]);
         const evening = cs.focus(PHOTO_FRAME, { zoom: 1.15, duration: 4000 });

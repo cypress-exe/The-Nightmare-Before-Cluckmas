@@ -10,6 +10,7 @@ import { SkyPortal } from "../systems/portal";
 import { DroneSwarm } from "../systems/drones";
 import { Jetpack } from "../systems/Jetpack";
 import { Hint } from "../systems/hint";
+import { playMusic, playSound, stopMusic } from "../systems/audio";
 
 const DAD_STOP_X = 300;     // where Dad (with Joe on his back) stops under the portal
 const JETPACK_X = 620;      // where the jetpack lands after being thrown out of the portal
@@ -29,6 +30,7 @@ export class PortalScene extends Scene {
     }
 
     async create() {
+        playMusic(this, "town-and-title");
         addOutsideHouse(this);
         this.portal = new SkyPortal(this, PORTAL.x, PORTAL.y).showOpen();
         // The two drones left over from Scene 2 are still hanging around
@@ -75,7 +77,7 @@ export class PortalScene extends Scene {
             await dad.walkTo(DAD_STOP_X, { speed: 230 }, ["snow-step-1", "snow-step-2", "snow-step-3"]);
         })();
         await this.jetIntoPortal(mum, { x: PORTAL.x - 8, duration: 2600 });
-        this.sound.play("portal-enter-exit", { volume: 1 });
+        playSound(this, "portal-enter-exit");
         await run;
         await cs.wait(1300);
 
@@ -129,7 +131,7 @@ export class PortalScene extends Scene {
         await this.portal.swallow([character], { duration: 650 });
 
         // The end of this section of the game, stop the music.
-        this.events.once("shutdown", () => this.sound.stopByKey("town-and-title"));
+        this.events.once("shutdown", () => stopMusic());
     }
 
     // Drops out through the portal, tumbling in an arc, and lands with a little bounce
@@ -142,7 +144,7 @@ export class PortalScene extends Scene {
         this.portal.pulse();
         this.portal.ripple(start.x, { width: 34, depth: 2 });
         const progress = { t: 0 };
-        this.sound.play("portal-enter-exit", { volume: 1 });
+        playSound(this, "portal-enter-exit");
         return new Promise((resolve) => {
             this.tweens.add({
                 targets: progress,
@@ -159,7 +161,7 @@ export class PortalScene extends Scene {
                     jetpack.setAngle(540 * t);
                 },
                 onComplete: () => {
-                    this.sound.play("snow-impact", { volume: 1 });
+                    playSound(this, "snow-impact");
                     this.cameras.main.shake(150, 0.0005);
                     this.tweens.add({ targets: jetpack, y: end.y - 10, duration: 110, ease: "Sine.Out", yoyo: true, onComplete: resolve });
                 },
@@ -194,7 +196,7 @@ export class PortalScene extends Scene {
             ease: "Sine.InOut",
             bend: { x: dad.x, y: this.portal.beneath(dad).y + 30 },
         });
-        this.sound.play("portal-enter-exit", { volume: 1 });
+        playSound(this, "portal-enter-exit");
         // A white-out through the portal, into Scene 5 (which fades in from white)
         this.cameras.main.fadeOut(700, 255, 255, 255);
         this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("JellyfishCentralScene"));
