@@ -8,6 +8,9 @@ import { HEX } from "../fonts";
 //   await dad.walkTo(600);          // walks there, resolves on arrival
 //   dad.face("left");
 //   mum.carry(jane);                // jane now moves with mum (mum.carry(null) puts her down)
+//   dad.carryOnBack(joe);           // piggyback
+//   await drone.moveTo(400, 250);   // fly anywhere (walkTo only moves along the ground)
+//   drone.setFloating(true);        // hover: gentle bob and sway
 //
 // The position (x, y) is the character's feet (bottom-centre). Sizes are in view pixels (960x540).
 // Walking animation: chickens swing their legs from the hip and bob; characters without legs waddle.
@@ -20,8 +23,11 @@ export class Character extends GameObjects.Container {
         this.walk_time = 0;
         this.walk_tween = null;
         this.parts = {};
+        this.part_boxes = {};   // part name -> [x0, y0, x1, y1] in the character's art
         this.legs = [];
         this.carried = null;    // another Character being held
+        this.floating = false;
+        this.float_phase = 0;
         this.carry_offset = { x: 0, y: 0 };
 
         const manifest = scene.cache.json.get(`${key}-parts`);
@@ -47,6 +53,7 @@ export class Character extends GameObjects.Container {
                 image.setOrigin(0.5, 1);
             }
             this.parts[part.name] = image;
+            this.part_boxes[part.name] = part.bbox;
             this.rig.add(image);
         }
         this.add(this.rig);
@@ -121,8 +128,17 @@ export class Character extends GameObjects.Container {
         return this;
     }
 
+    // Carry another character on this one's back (e.g. Dad giving Joe a piggyback)
+    carryOnBack(other) {
+        return this.carry(other, {
+            x: -this.frame_width * this.base_scale * 0.15,
+            y: -this.displayHeight * 0.5,
+        });
+    }
+
     followCarried() {
         if (!this.carried) return;
+        if (this.carried.facing !== this.facing) this.carried.face(this.facing);
         const dir = this.facing === "left" ? -1 : 1;
         this.carried.setPosition(this.x + dir * this.carry_offset.x, this.y + this.carry_offset.y + this.rig.y * this.base_scale);
     }
@@ -146,6 +162,57 @@ export class Character extends GameObjects.Container {
                 },
             });
         });
+    }
+
+    // Fly/float in a straight line to (x, y). Returns a promise that resolves on arrival.
+    // turn: face the direction of travel.
+    moveTo(x, y, { duration = null, speed = this.speed, ease = "Sine.InOut", turn = true } = {}) {
+        this.stopWalking();
+        const distance = PhaserMath.Distance.Between(this.x, this.y, x, y);
+        if (turn && Math.abs(x - this.x) > 1) this.face(x < this.x ? "left" : "right");
+        return new Promise((resolve) => {
+            this.walk_tween = this.scene.tweens.add({
+                targets: this,
+                x,
+                y,
+                duration: duration ?? (distance / speed) * 1000,
+                ease,
+                onComplete: () => {
+                    this.walk_tween = null;
+                    resolve();
+                },
+            });
+        });
+    }
+
+    // Fly along a path: pointAt(t) gives the position for t from 0 (start) to 1 (end).
+    flyAlong(pointAt, { duration = 1000, ease = "Sine.InOut", turn = true } = {}) {
+        this.stopWalking();
+        const progress = { t: 0 };
+        return new Promise((resolve) => {
+            this.walk_tween = this.scene.tweens.add({
+                targets: progress,
+                t: 1,
+                duration,
+                ease,
+                onUpdate: () => {
+                    const p = pointAt(progress.t);
+                    if (turn && Math.abs(p.x - this.x) > 0.5) this.face(p.x < this.x ? "left" : "right");
+                    this.setPosition(p.x, p.y);
+                },
+                onComplete: () => {
+                    this.walk_tween = null;
+                    resolve();
+                },
+            });
+        });
+    }
+
+    // Hover in place with a gentle bob and sway (drones, anything flying)
+    setFloating(on) {
+        this.floating = on;
+        this.float_phase = Math.random() * Math.PI * 2;
+        return this;
     }
 
     // Used by PlayerController each frame: direction is -1 (left), 0 (stand) or 1 (right)
@@ -178,6 +245,13 @@ export class Character extends GameObjects.Container {
         }
         const phase = (this.walk_time / 1000) * Math.PI * 2 * 2.2; // ~2.2 steps per second
         const settle = (value, target) => PhaserMath.Linear(value, target, 0.25);
+
+        if (this.floating) {
+            const t = (time / 1000) * Math.PI * 2;
+            this.rig.y = Math.sin(t * 0.6 + this.float_phase) * this.frame_height * 0.04;
+            this.rig.rotation = Math.sin(t * 0.4 + this.float_phase) * 0.06;
+            return;
+        }
 
         if (this.legs.length) {
             // Swing legs in opposite directions and bob the body on each step

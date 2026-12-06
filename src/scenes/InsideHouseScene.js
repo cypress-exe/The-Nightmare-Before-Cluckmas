@@ -1,11 +1,11 @@
 import { Scene } from "phaser";
-import { COLORS, textStyle } from "../fonts";
-import { VIEW_WIDTH, setupCamera } from "../view";
+import { setupCamera } from "../view";
 import { openUI } from "./UIScene";
 import { addBackdrop } from "../systems/backdrop";
 import { Character } from "../systems/Character";
 import { Cutscene } from "../systems/Cutscene";
 import { PlayerController } from "../systems/PlayerController";
+import { Hint } from "../systems/hint";
 
 // Positions in view pixels (960x540), measured from the inside-house art
 const FLOOR_Y = 448;    // feet level on the brick floor
@@ -35,8 +35,7 @@ export class InsideHouseScene extends Scene {
         const controller = new PlayerController(this, dad, { minX: 60, maxX: 900 });
         controller.setEnabled(false);
 
-        this.hint = this.add.text(VIEW_WIDTH / 2, 36, "Walk Dad to the front door   ( ← →  /  A D )",
-            textStyle(18, { color: COLORS.bone })).setOrigin(0.5, 0.5).setAlpha(0);
+        this.hint = new Hint(this, "Walk Dad to the front door   ( \u2190 \u2192  /  A D )");
 
         this.cameras.main.fadeIn(800, 0, 0, 0);
         const ui = await openUI(this);
@@ -48,7 +47,7 @@ export class InsideHouseScene extends Scene {
         await cs.play(() => this.opening(cs));
 
         // Free to walk: everyone else heads toward the door and waits
-        this.tweens.add({ targets: this.hint, alpha: 1, duration: 600 });
+        this.hint.show();
         mum.walkTo(640).then(() => mum.face("left"));
         joe.walkTo(535).then(() => joe.face("left"));
         controller.addInteraction({
@@ -139,7 +138,7 @@ export class InsideHouseScene extends Scene {
         if (this.leaving) return;
         this.leaving = true;
         controller.setEnabled(false);
-        this.tweens.add({ targets: this.hint, alpha: 0, duration: 300 });
+        this.hint.hide();
         await this.cast.dad.walkTo(DOOR_X);
         await cs.fadeOut(700);
         this.scene.start("OutsideHouseScene");

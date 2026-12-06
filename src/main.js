@@ -4,7 +4,10 @@ import { CreditsScene } from "./scenes/CreditsScene";
 import { MenuScene } from "./scenes/MenuScene";
 import { InsideHouseScene } from "./scenes/InsideHouseScene";
 import { OutsideHouseScene } from "./scenes/OutsideHouseScene";
+import { TitleCardScene } from "./scenes/TitleCardScene";
+import { PortalScene } from "./scenes/PortalScene";
 import { UIScene } from "./scenes/UIScene";
+import { jumpToScene } from "./scenes/sceneJump";
 import { VIEW_WIDTH, VIEW_HEIGHT, RENDER_SCALE } from "./view";
 import * as Phaser from 'phaser';
 
@@ -34,6 +37,8 @@ const config = {
         MenuScene,
         InsideHouseScene,
         OutsideHouseScene,
+        TitleCardScene,
+        PortalScene,
         CreditsScene,
         UIScene, // keep last: it draws on top of the other scenes
     ]
@@ -42,8 +47,11 @@ const config = {
 const game = new Game(config);
 
 // Press F anywhere to toggle true (browser) fullscreen. Esc also exits.
+// Number keys jump to that story scene (see scenes/sceneJump.js).
 window.addEventListener("keydown", (event) => {
     if (event.key === "f" || event.key === "F") {
         game.scale.toggleFullscreen();
+    } else if (/^[0-9]$/.test(event.key) && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
+        jumpToScene(game, Number(event.key));
     }
 });

@@ -10,6 +10,7 @@ import { HEX } from "../fonts";
 // margin (18) so the brackets sit outside the box instead of under it.
 export class Viewfinder {
     constructor(scene, { inset = 8, length = 48, thickness = 4 } = {}) {
+        this.scene = scene;
         this.graphics = scene.add.graphics().setDepth(90).setVisible(false);
         const g = this.graphics;
         const l = inset, r = VIEW_WIDTH - inset, t = inset, b = VIEW_HEIGHT - inset;
@@ -43,7 +44,17 @@ export class Viewfinder {
     }
 
     setVisible(on) {
-        this.graphics.setVisible(on);
+        this.scene.tweens.killTweensOf(this.graphics);
+        this.graphics.setVisible(on).setAlpha(1);
         return this;
+    }
+
+    fadeOut(duration = 600) {
+        this.scene.tweens.add({
+            targets: this.graphics,
+            alpha: 0,
+            duration,
+            onComplete: () => this.setVisible(false),
+        });
     }
 }

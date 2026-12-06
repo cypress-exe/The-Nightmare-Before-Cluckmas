@@ -96,6 +96,15 @@ export class Dialogue {
         return this;
     }
 
+    // Drop the current line without finishing it (whoever is waiting on it keeps waiting), e.g. when
+    // jumping to another scene so the old scene's script doesn't carry on in the new one
+    reset() {
+        this.resolve_line = null;
+        this.auto_timer?.remove();
+        this.hide_timer?.remove();
+        this.hide();
+    }
+
     hide() {
         this.root.setVisible(false);
         this.active = false;
