@@ -60,6 +60,7 @@ export class Preloader extends Phaser.Scene {
         }
         this.load.audio("digging", "sounds/sfx/digging_short.mp3");
         this.load.audio("snow-impact", "sounds/sfx/jetpack_landing_in_snow.mp3");
+        this.load.audio("jetpack_fire", "sounds/sfx/jetpack_fire.mp3");
 
         // Event to update the loading bar
         this.load.on("progress", (progress) => {

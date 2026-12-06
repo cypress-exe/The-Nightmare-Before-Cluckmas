@@ -23,6 +23,15 @@ export class Jetpack extends GameObjects.Container {
         scene.add.existing(this);
     }
 
+    destroy(fromScene) {
+        // Stop thrust sound
+        this.thrustSound?.destroy();
+        this.thrustSound = null;
+        
+        // Propegate Signal
+        super.destroy(fromScene);
+    }
+
     // Put it on a character's back (behind their body). It's sized and centred on the character's
     // "body" part rather than their whole art, so hats and legs don't throw it off.
     equip(character) {
@@ -69,6 +78,19 @@ export class Jetpack extends GameObjects.Container {
                 repeat: -1,
             });
         }
+
+        // Sounds
+        if (on) {
+            this.thrustSound ??= this.scene.sound.add("jetpack_fire", { loop: true, volume: 0.8 });
+            if (!this.thrustSound.isPlaying) {
+                // Don't restart if already running
+                this.thrustSound.play();
+            }
+
+        } else {
+            this.thrustSound?.stop();
+        }
+
         return this;
     }
 }
