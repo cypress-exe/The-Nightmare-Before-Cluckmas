@@ -1,8 +1,10 @@
 # The Nightmare Before Cluckmas
 
-TODO: Text here.
+The GitHub repository for the "**Nightmare Before Cluckmas**" browser game.
+The game is written in JavaScript using the [Phaser.js](https://phaser.io/phaser4) framework. Full story, music, sound effects, art, and sprites are all 100% human-generated.
+The game is live and playable at [cluckmas.club](https://cluckmas.club/).
 
-## Instructions
+## Instructions to Build Locally
 
 1. Clone the repository.
 2. Install dependencies with `npm install`.
