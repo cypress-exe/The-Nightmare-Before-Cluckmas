@@ -180,3 +180,19 @@ test("the head stops at a ceiling", () => {
     assert.ok(highest < 380 - 20, "it did jump");
     assert.ok(JETPACK_TUNING.jumpSpeed > 0);
 });
+
+test("with airLift (a full tank), holding the jetpack in a fall brakes it and then lifts him again", () => {
+    const tuning = { ...JETPACK_TUNING, airLift: true };
+    const body = makeBody({ x: 100, y: 250, halfWidth: 16, height: 84, maxFuel: 20 });
+    body.vy = 500;      // falling fast
+    for (let i = 0; i < 90; i++) stepBody(body, { move: 0, jump: false, thrust: true }, SHAFT, DT, tuning);
+    assert.ok(body.vy < 0, `rising again after 0.75s of thrust (vy ${body.vy})`);
+    assert.ok(body.y < 250, `and he's back above where he started (y ${body.y})`);
+});
+
+test("without airLift, holding the jetpack in a fall only brakes it (he never rises mid-air)", () => {
+    const body = makeBody({ x: 100, y: 100, halfWidth: 16, height: 84, maxFuel: 20 });
+    body.vy = 500;
+    for (let i = 0; i < 90; i++) stepBody(body, { move: 0, jump: false, thrust: true }, SHAFT, DT);
+    assert.equal(body.vy, JETPACK_TUNING.safeDescent);
+});

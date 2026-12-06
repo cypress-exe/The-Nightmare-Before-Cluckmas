@@ -8,6 +8,8 @@ import { visibilityPolygon } from "./visibility";
 //   lighting.addLight({ x: 1330, y: 86, radius: 200, glow: 0xff9a3c });  // a torch (doesn't move)
 //   lighting.setSight({ follow: dad, offsetY: -45, radius: 520 });       // what he can see clears the fog
 //   lighting.reveal(x, y, radius);                                        // e.g. a cutscene shows a room
+//   lighting.revealAll();                                                 // no fog anywhere
+//   const portal = lighting.addLight({ x, y, on: false }); ... lighting.setLightOn(portal, true);
 //
 // Three layers, back to front:
 //   - Coloured glows (additive) around torches, fire and portals, under the darkness.
@@ -72,8 +74,8 @@ export class Lighting {
     // one that moves. radius: how far it reaches. intensity: 0..1, how fully it clears the dark at
     // its centre. glow: colour of a soft additive tint around it (flicker: 0..1 makes that tint waver).
     addLight({ x = 0, y = 0, follow = null, offsetX = 0, offsetY = 0, radius = 250, intensity = 1,
-               glow = null, glowAlpha = 0.35, flicker = 0 } = {}) {
-        const light = { x, y, follow, offsetX, offsetY, radius, intensity, glowAlpha, flicker,
+               glow = null, glowAlpha = 0.35, flicker = 0, on = true } = {}) {
+        const light = { x, y, follow, offsetX, offsetY, radius, intensity, glowAlpha, flicker, on,
                         seed: Math.random() * 1000, glowImage: null, polygon: null, at: null };
         if (glow !== null) {
             light.glowImage = this.scene.add.image(x, y, GLOW_TEXTURE)
@@ -81,11 +83,20 @@ export class Lighting {
                 .setTint(glow)
                 .setAlpha(glowAlpha)
                 .setDisplaySize(radius * 1.4, radius * 1.4)
-                .setDepth(this.dark.depth - 1);
+                .setDepth(this.dark.depth - 1)
+                .setVisible(on);
         }
         this.lights.push(light);
         if (!follow) this.bakeNeeded = true;
         return light;
+    }
+
+    // Turns a light on or off (e.g. a portal opening)
+    setLightOn(light, on) {
+        if (light.on === on) return;
+        light.on = on;
+        light.glowImage?.setVisible(on);
+        if (!light.follow) this.bakeNeeded = true;
     }
 
     // What Dad can see clears the fog as he goes
@@ -105,6 +116,12 @@ export class Lighting {
         this.fog.erase(brush);
     }
 
+    // Clear the fog everywhere
+    revealAll() {
+        this.fog.clear();
+        this.lastSight = null;
+    }
+
     // Forget what's been seen (fog everywhere again)
     resetFog() {
         this.fog.clear().fill(0x000000, 1);
@@ -121,7 +138,7 @@ export class Lighting {
         this.baked.clear();
         const brush = this.brush.clear();
         for (const light of this.lights) {
-            if (light.follow) continue;
+            if (light.follow || !light.on) continue;
             const polygon = visibilityPolygon(this.grid, light.x, light.y, light.radius, { rays: 720, bleed: 3 });
             drawBands(brush, polygon, light.x, light.y, light.radius, falloff(light), (px) => px, (py) => py);
         }
@@ -160,7 +177,7 @@ export class Lighting {
                     : 1;
                 light.glowImage.setPosition(x, y).setAlpha(light.glowAlpha * wobble);
             }
-            if (!light.follow) continue;
+            if (!light.follow || !light.on) continue;
             // Moving lights: only recompute the lit area when the light has actually moved
             if (!light.at || Math.abs(x - light.at.x) > 0.25 || Math.abs(y - light.at.y) > 0.25) {
                 light.polygon = visibilityPolygon(this.grid, x, y, light.radius, { rays: 540, bleed: 3 });

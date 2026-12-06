@@ -2,7 +2,9 @@
 //   1  inside the house          3  the shed
 //   2  the invasion              4  Mum and Dad go into the portal
 //   5  Jellyfish Central         6  Jellyfish Central, standing by the portal (no tumble)
-//   7  Jelly Mama (scene 7.1)
+//   7  Jelly Mama (scene 7.1)    Shift+7  scene 7: the basement, just after the drop
+//   8  scene 8: back through the green portal, having talked to Jelly Mama (heads for Ending 3)
+//                          Shift+8  scene 8, having skipped Jelly Mama (heads for Ending 2)
 
 const STORY_SCENES = {
     1: ["InsideHouseScene"],
@@ -12,10 +14,17 @@ const STORY_SCENES = {
     5: ["JellyfishCentralScene"],
     6: ["JellyfishCentralScene", { from: "hallway" }],
     7: ["JellyMamaScene"],
+    8: ["JellyfishCentralScene", { from: "portal", metMama: true }],
 };
 
-export function jumpToScene(game, number) {
-    const target = STORY_SCENES[number];
+// Shift + number: another version of that scene
+const OTHER_VERSIONS = {
+    7: ["JellyfishCentralScene", { from: "basement" }],
+    8: ["JellyfishCentralScene", { from: "portal", metMama: false }],
+};
+
+export function jumpToScene(game, number, { shift = false } = {}) {
+    const target = (shift && OTHER_VERSIONS[number]) || STORY_SCENES[number];
     // Nothing to jump to, or the art is still loading
     if (!target || game.scene.isActive("Preloader")) return false;
 

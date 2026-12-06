@@ -68,9 +68,38 @@ light-blocking come from the walls layer (`solid.png`).
 | Dad falling and braking | `PlatformerController.js` | Standing pose; jetpack flames on while braking | Optional: falling/flailing pose |
 | Splat (stupid death) | `JellyfishCentralScene.js` (`die`) | Dad squashed flat, a red flash and a shake | Splat art and sound |
 | HOLD SPACE prompt | `JellyfishCentralScene.js` (`buildFallPrompt`) | Pulsing text up top while Dad falls without the jetpack | Optional |
-| Scene 7 | after the shaft drop | "Scene 7: coming soon" card | The scene |
 
-Exported but not used yet: the pan (`items/pan`) and egg yolk (`items/egg-yolk`).
+
+## Scene 7: the basement (Jellyfish Central)
+
+| What | Where | Placeholder right now | Needs |
+|---|---|---|---|
+| Guard jellyfish | `jellyfishBasement.js` (`buildGuards`) | The drone art, drifting side to side, no wires | Guard jellyfish art (and maybe a zap glow) |
+| Getting zapped | `jellyfishBasement.js` (`zap`) | Dad flashes yellow, a spark circle, a shake, then flickers | Optional: zap art and sound |
+| The shelf of eggs and hats | the `door` and `shelf-items` layers in `Jellyfish_Central.paint` | Drawn: the brown shelf, with hats, bows and eggs on it | Done |
+| Fuel can and Jelly Juice can | `jellyfishBasement.js` (`buildEggRoom`) | Two red cans drawn in code, labelled FUEL and JELLY | Can art (the same can twice, different labels) |
+| Climbing the ladder | `PlatformerController.js`, `ladder.js` | Standing pose, legs swinging | Optional: climbing pose |
+| The green portal shut | `jellyfishBasement.js` (`buildPortal`) | An ellipse in the cave's colour over the portal, with a faint ring | Optional: a shut-portal look |
+| The green portal opening | `jellyfishBasement.js` (`openPortal`) | The cover shrinks away, a green flash, a shake | Optional |
+| Dad going into the green portal | `JellyfishCentralScene.js` (`intoGreenPortal`) | Dad walks in and fades | Optional |
+
+## Scene 8: Jelly Papa (Jellyfish Central)
+
+| What | Where | Placeholder right now | Needs |
+|---|---|---|---|
+| Jane in the frying pan | `jellyfishPapaFight.js` (`setUpRoom`) | The fried egg (`items/egg-yolk`) in the pan art, in the flames, with steam puffs drawn in code | Optional |
+| Joe on the spit | `jellyfishPapaFight.js` (`setUpRoom`) | Joe's whole art turned on its side and flipped back and forth | Joe-on-a-spit art |
+| Drones carrying Mum | `jellyfishPapaFight.js` (`reveal`) | Two drones beside her head; she moves with them | Optional: carried pose |
+| Mum cooked (Ending 2) | `jellyfishPapaFight.js` (`dropMumInFire`) | Dropped into the fire: a flash, then the dead rooster art (`dead-dad`) tinted roast-brown, flipped | Cooked Mum art |
+| Jelly Mama's voice overriding the drones | `jellyfishPapaFight.js` (`mamaOverrides`) | Her binary line in the dialogue box, sparks where the wires drop | Optional |
+| Cutting a wire | `jellyfishPapaFight.js` (`cutWire`) | A spark; the drone goes grey and drops | Optional: snapping wire art |
+| Drone swooping | `jellyfishPapaFight.js` (`swoop`) | The drone tints orange, shivers, and dives | Optional: attack pose |
+| Pointing out Jane, Joe and Mum | `systems/pointer.js` | A bouncing arrow with their name, drawn in code | Optional: arrow art |
+| Boss fight banner and bar | `systems/bossUI.js` | Text banners, and a segmented bar drawn in code | Optional: boss bar art |
+| Arrows on what to hit | `jellyfishPapaFight.js` (`point`) | The same pointer arrows, over each drone and over Papa | Optional |
+| Pouring the Jelly Juice | `jellyfishPapaFight.js` (`burnPapa`) | The code-drawn JELLY can, tipped up, with green-yellow drops; Papa tinted green | Optional: can and juice art |
+| Papa burning up | `jellyfishPapaFight.js` (`setPapaOnFire`, `burnDown`) | Fireball and flames drawn in code; Papa tinted orange, then charred black and squashed into a heap, with smoke | Burning and burnt Papa art |
+| Scene 9 (the ending) | `JellyfishCentralScene.js` (`finish`) | If EndingScene isn't in the build, an "Ending 2/3 or 3/3, Scene 9: coming soon" card | Merge Scene 9 |
 
 ## Scene 7.1: Jelly Mama (in the Lair)
 
@@ -81,7 +110,7 @@ Exported but not used yet: the pan (`items/pan`) and egg yolk (`items/egg-yolk`)
 | Dad coming out of / going into the portal | `JellyMamaScene.js` (`tumbleOut`, `intoPortal`) | Dad spinning and growing / shrinking | Optional |
 | The portal coming down to the floor | `JellyMamaScene.js` (`lowerPortal`) | The portal layer slides down (my idea: Mama's override) | Optional |
 | Jelly Mama's mini-game | `JellyMamaScene.js` (`miniGameCard`) | A "Coming soon" card | The mini-game itself (not designed yet) |
-| What comes after | `JellyMamaScene.js` (`conversation`) | A white flash, then nothing (TODO: Scene 8) | Scene 8 |
+| Coming back out | `JellyMamaScene.js` (`leave`) | A white fade, then back to the green portal in Jellyfish Central (Scene 8) | Optional |
 
 ## Everywhere
 
@@ -89,5 +118,5 @@ Exported but not used yet: the pan (`items/pan`) and egg yolk (`items/egg-yolk`)
 |---|---|---|
 | Walking | Legs swing (Character.js); egg and drones bob/waddle | Optional: walk cycles |
 | Speaking marker | Triangle drawn in code | Optional: speech marker art |
-| Sound effects | None (only the credits music exists) | Footsteps, portal, drones, jetpack, etc. |
+| Sound effects | Only in Scene 8 so far (frying, drones powering down, Mama's beep, fire), plus the credits music | Footsteps, portal, drones, jetpack, etc. (the files are in `sounds/sfx`) |
 | Music in the story scenes | None | Scene music (e.g. `town_and_title_screen.mp3`) |

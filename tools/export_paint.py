@@ -84,7 +84,8 @@ SCENES = {
     # props: jellyfish portraits, the ladder, and the trophies (hats, bows, eggs) behind the door
     # walls: cave walls, plus the throne, green portal and torches
     # cage-spit: the hanging cage's bars and the spit over the fire
-    "Jellyfish_Central": ["background", "blue-portal", "cage-back", "props", "walls", "fire", "cage-spit", "door"],
+    # door: the shelf in the eggs-and-hats room; shelf-items: the hats, bows and eggs on it
+    "Jellyfish_Central": ["background", "blue-portal", "cage-back", "props", "walls", "throne-wires", "fire", "cage-spit", "door", "shelf-items"],
 }
 # Scenes too big to load as one texture (many GPUs top out at 4096px):
 #   scale   how much to shrink the art before cutting it into tiles

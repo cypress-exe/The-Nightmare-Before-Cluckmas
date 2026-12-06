@@ -53,11 +53,13 @@ const config = {
 const game = new Game(config);
 
 // Press F anywhere to toggle true (browser) fullscreen. Esc also exits.
-// Number keys jump to that story scene (see scenes/sceneJump.js).
+// Number keys jump to that story scene, Shift + number to its other version (see scenes/sceneJump.js).
+// (event.code, not event.key, so Shift+9 is still 9 rather than "(".)
 window.addEventListener("keydown", (event) => {
+    const digit = /^Digit([0-9])$/.exec(event.code);
     if (event.key === "f" || event.key === "F") {
         game.scale.toggleFullscreen();
-    } else if (/^[0-9]$/.test(event.key) && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
-        jumpToScene(game, Number(event.key));
+    } else if (digit && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
+        jumpToScene(game, Number(digit[1]), { shift: event.shiftKey });
     }
 });

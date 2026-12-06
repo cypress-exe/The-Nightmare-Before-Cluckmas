@@ -12,6 +12,8 @@
 //     so firing it any time before he hits the ground saves him
 //   - on the ground or still rising: it lifts him, but burns fuel faster, so with low fuel it's
 //     only a short hop
+//   - with tuning.airLift (the full tank he finds in Scene 7), braking a fall carries on into
+//     lifting him again, so he can really fly
 // Fuel refills while he stands on the ground.
 //
 // The numbers came from simulating the two falls in Jellyfish Central (about 315 and 470 units)
@@ -31,6 +33,7 @@ export const JETPACK_TUNING = {
     lethalSpeed: 600,       // landing faster than this is a stupid death
     stepUp: 10,             // bumps this high are walked over
     stepDown: 10,           // dips this deep are walked down into without falling
+    airLift: false,         // can the jetpack lift him back up mid-fall (see the top)
 };
 
 export function makeBody({ x, y, halfWidth, height, maxFuel }) {
@@ -107,6 +110,12 @@ export function stepBody(body, input, grid, dt, tuning = JETPACK_TUNING) {
             body.onGround = false;
             body.vy = Math.max(-tuning.maxRise, body.vy + (tuning.gravity - tuning.liftAccel) * dt);
             body.fuel = Math.max(0, body.fuel - dt * tuning.liftDrain);
+            result.thrusting = true;
+        } else if (body.vy > 0 && tuning.airLift) {
+            // Brake the fall, and keep going into a climb (costs like lifting once he's slowed)
+            const braking = body.vy > tuning.safeDescent;
+            body.vy = Math.max(-tuning.maxRise, body.vy + (tuning.gravity - tuning.brakeAccel) * dt);
+            body.fuel = Math.max(0, body.fuel - dt * (braking ? 1 : tuning.liftDrain));
             result.thrusting = true;
         } else if (body.vy > 0) {
             // Brake a fall down to a safe descent

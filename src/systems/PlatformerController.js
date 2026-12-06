@@ -1,6 +1,7 @@
 import { Input } from "phaser";
 import { PlayerController } from "./PlayerController";
 import { JETPACK_TUNING, makeBody, stepBody, isFatalLanding } from "./jetpackPhysics";
+import { stepClimb } from "./ladder";
 
 // The player controls for levels with floors, gravity and a jetpack (Jellyfish Central).
 // The movement rules are in jetpackPhysics.js; this reads the keys and moves the Character.
@@ -13,8 +14,11 @@ import { JETPACK_TUNING, makeBody, stepBody, isFatalLanding } from "./jetpackPhy
 //   controller.lockMove = true;       // falls and jetpack still work, walking and jumping don't
 //   controller.forceMove = 1;         // walks right on its own (scripted), until set back to null
 //   controller.timeScale = 0.45;      // slow motion
+//   controller.ladders = [ladder];    // climbable (see ladder.js)
+//   controller.knockback(1);          // shoved to the right and off his feet (a zap, a hit)
 //
-// Controls: ← → / A D walk, W / ↑ jump, SPACE (hold) jetpack, E / Enter interact.
+// Controls: ← → / A D walk, W / ↑ jump (or climb, at a ladder), S / ↓ climb down,
+// SPACE (hold) jetpack, E / Enter interact.
 // Disabled while a Cutscene plays; on re-enable it picks up from wherever the Character was moved.
 export class PlatformerController extends PlayerController {
     constructor(scene, character, grid, {
@@ -34,10 +38,12 @@ export class PlatformerController extends PlayerController {
         this.forceMove = null;      // -1 / 0 / 1: walk this way regardless of the keys (scripted)
         this.timeScale = 1;
         this.thrusting = false;
+        this.ladders = [];
+        this.knockedUntil = 0;      // scene time until which a knockback has control
         this.body = makeBody({ x: character.x, y: character.y, halfWidth, height: character.displayHeight, maxFuel });
 
         const K = Input.Keyboard.KeyCodes;
-        Object.assign(this.keys, scene.input.keyboard.addKeys({ up: K.UP, w: K.W, space: K.SPACE }));
+        Object.assign(this.keys, scene.input.keyboard.addKeys({ up: K.UP, w: K.W, down: K.DOWN, s: K.S, space: K.SPACE }));
     }
 
     get fuel() {
@@ -49,6 +55,20 @@ export class PlatformerController extends PlayerController {
         this.body.fuel = Math.min(this.body.fuel, maxFuel);
     }
 
+    get climbing() {
+        return !!this.body.climbing;
+    }
+
+    // Shoved away (direction -1 / 1) and up off his feet; for a moment the keys don't steer him
+    knockback(direction, { lift = 300, duration = 380 } = {}) {
+        const b = this.body;
+        b.climbing = null;
+        b.onGround = false;
+        b.vy = -lift;
+        this.knockDirection = direction;
+        this.knockedUntil = this.scene.time.now + duration;
+    }
+
     // Starts the body where the Character is now (after a cutscene moved it, or at the start)
     sync({ onGround = null } = {}) {
         const b = this.body;
@@ -56,6 +76,7 @@ export class PlatformerController extends PlayerController {
         b.y = this.character.y;
         b.vx = 0;
         b.vy = 0;
+        b.climbing = null;
         // Standing on something? Then it walks; otherwise it falls.
         b.onGround = onGround ?? this.grid.surfaceBelow(b.x, b.y - 2, b.y + 4) !== null;
         return this;
@@ -80,25 +101,43 @@ export class PlatformerController extends PlayerController {
         const c = this.character;
         const dt = (Math.min(delta, 50) / 1000) * this.timeScale;
 
+        const knocked = this.scene.time.now < this.knockedUntil;
         let move = 0;
-        if (this.forceMove !== null) {
+        if (knocked) {
+            move = this.knockDirection;
+        } else if (this.forceMove !== null) {
             move = this.forceMove;
         } else if (!this.lockMove) {
             if (keys.left.isDown || keys.a.isDown) move -= 1;
             if (keys.right.isDown || keys.d.isDown) move += 1;
         }
+        const free = !knocked && !this.lockMove && this.forceMove === null;
+        const up = keys.up.isDown || keys.w.isDown;
+        const down = keys.down.isDown || keys.s.isDown;
         const input = {
             move,
-            jump: !this.lockMove && this.forceMove === null && (keys.up.isDown || keys.w.isDown),
-            thrust: !this.lockThrust && keys.space.isDown,
+            climb: free ? (up ? -1 : 0) + (down ? 1 : 0) : 0,
+            jump: false,
+            thrust: !knocked && !this.lockThrust && keys.space.isDown,
         };
 
         const b = this.body;
-        const result = stepBody(b, input, this.grid, dt, this.tuning);
+        // On (or getting onto) a ladder, that's this frame's movement; otherwise up is a jump.
+        // Up held while climbing doesn't turn into a jump at the top: let go of it first.
+        const wasClimbing = !!b.climbing;
+        const climb = stepClimb(b, input, this.ladders, this.grid, dt);
+        if (wasClimbing || climb.climbing) this.upHeldFromClimb = true;
+        if (!up) this.upHeldFromClimb = false;
+        let result = { landed: false, impactSpeed: 0, thrusting: false };
+        if (!climb.handled) {
+            input.jump = free && up && !b.climbing && !this.upHeldFromClimb;
+            result = stepBody(b, input, this.grid, dt, this.tuning);
+        }
         b.x = Math.min(this.maxX, Math.max(this.minX, b.x));
         c.setPosition(b.x, b.y);
-        if (move !== 0) c.face(move < 0 ? "left" : "right");
-        c.walking = b.onGround && move !== 0;
+        if (move !== 0 && !knocked) c.face(move < 0 ? "left" : "right");
+        // Climbing swings his legs like walking, while he's moving
+        c.walking = (b.onGround && move !== 0) || (climb.climbing && input.climb !== 0);
         this.setThrusting(result.thrusting);
 
         if (result.landed) {

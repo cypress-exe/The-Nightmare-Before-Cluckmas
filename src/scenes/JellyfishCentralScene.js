@@ -13,8 +13,10 @@ import { PlatformerController } from "../systems/PlatformerController";
 import { loadTiledScene, addTiledLayer, tiledSceneGrid, tiledSceneSize } from "../systems/BigImage";
 import {
     LEVEL_SCALE, art, artPoint, CAMERA_ZOOM, DAD_HEIGHT, FULL_FUEL, LOW_FUEL, SIGHT_RADIUS,
-    ARRIVAL, HALLWAY, PAPA_ROOM, PAINTINGS,
+    ARRIVAL, HALLWAY, PAPA_ROOM, PAINTINGS, BASEMENT, PAPA_FIGHT,
 } from "./jellyfishLayout";
+import { Basement } from "./jellyfishBasement";
+import { PapaFight } from "./jellyfishPapaFight";
 
 const KEY = "jc";
 const DROP_HINT = "Walk off the edge, then HOLD SPACE to fire the jetpack before you land!";
@@ -23,21 +25,41 @@ const SHAFT_DRIFT = 110;        // units/second Dad drifts toward the middle of 
 
 // Back to front. Mum and Jane go between the cage's back and front; the roasting dad between the
 // fire and the spit; Papa in front of his throne (which is part of the walls).
+// The throne wires run from Papa's throne down to the green portal, over its cover (while shut).
 const DEPTH = {
     background: 0, bluePortal: 1, cageBack: 2, captives: 3, props: 4, labels: 4.5, walls: 5,
-    papa: 6, fire: 7, roast: 8, cageSpit: 9, door: 10, wires: 11, drones: 12, floorThings: 19,
-    dad: 20, darkness: 40, meter: 45,
+    portalCover: 5.1, throneWires: 5.5, papa: 6, fire: 7, roast: 8, cageSpit: 9, door: 10, shelfItems: 10.1,
+    wires: 11, drones: 12, floorThings: 19, dad: 20, darkness: 40, meter: 45,
 };
 
-// Scenes 5 and 6: Jellyfish Central. Dad comes out of the blue portal into a dark, torch-lit
+// Sound effects (keys -> files in public/assets/sounds/sfx)
+const SOUNDS = {
+    "egg-frying": "egg_frying.mp3",
+    "powering-down": "device_powering_down.mp3",
+    "mama-beep": "mama_beep_happy.mp3",
+    "fire": "campfire_crackling.mp3",
+};
+
+// Places Dad has been by Scene 8: coming back from Jelly Mama, they're clear of fog again (art px)
+const VISITED = [
+    [5900, 600], [5000, 1950], [6450, 2700], [6450, 3900], [5200, 4050], [4000, 4050], [5000, 3400],
+    [3000, 3700], [2000, 3800], [1450, 3100],
+];
+
+// Scenes 5 to 8: Jellyfish Central. Dad comes out of the blue portal into a dark, torch-lit
 // hallway. The player walks him along (E to look at the chains and feathers Mum left behind). At the
 // end of the hallway he peers down into Papa Jellyfish's room (the one cutscene). Then it's all the
 // player's: drop down to the paintings (E to read them) and on down the shaft. Each drop needs the
 // jetpack fired before landing, or it's Ending 1/3: the stupid death.
+// At the bottom of the shaft, Scene 7 (the basement, jellyfishBasement.js) and Scene 8 (Papa,
+// jellyfishPapaFight.js) carry on in the same level.
 //
 //   this.scene.start("JellyfishCentralScene");                    // from the start (Scene 5)
 //   this.scene.start("JellyfishCentralScene", { from: "hallway" });  // standing by the portal, skipping the tumble
-//   other starts, for testing: "drop" (just after the peek), "paintings" (on the level below)
+//   this.scene.start("JellyfishCentralScene", { from: "basement" });  // Scene 7, just landed in the basement
+//   this.scene.start("JellyfishCentralScene", { from: "portal", metMama: true });  // Scene 8, back out of the green portal
+//   other starts, for testing: "drop" (just after the peek), "paintings" (on the level below),
+//   "papa" (Scene 8, standing on Papa's floor)
 //
 // The level is dark, and places Dad hasn't seen are black; see systems/Lighting.js. Walls, floors
 // and what blocks light all come from the walls layer (solid.png, see tools/export_paint.py).
@@ -54,12 +76,18 @@ export class JellyfishCentralScene extends Scene {
         this.glue = true;           // keep Dad's feet on the floor while a cutscene walks him around
         this.hintShown = {};
         this.timeScale = 1;
+        this.metMama = data.metMama ?? false;  // talked to Jelly Mama (Scene 7.1): Mum is saved in Scene 8
+        this.hasJuice = false;
+        this.depth = DEPTH;
     }
 
     preload() {
         this.load.setPath("assets");
         loadTiledScene(this, KEY, "scenes/jellyfish-central");
         this.load.image("dead-dad", "characters/dead-dad/dead-dad.png");
+        this.load.image("joe-whole", "characters/joe/joe.png");
+        this.load.image("egg-yolk", "items/egg-yolk/egg-yolk.png");
+        for (const [key, file] of Object.entries(SOUNDS)) this.load.audio(key, `sounds/sfx/${file}`);
     }
 
     async create() {
@@ -104,6 +132,8 @@ export class JellyfishCentralScene extends Scene {
         this.buildFallPrompt();
         this.cs = new Cutscene(this, { ui, cast: this.cast, controller: this.controller });
         this.addInteractions();
+        this.basement = new Basement(this);
+        this.papaFight = new PapaFight(this, { metMama: this.metMama });
 
         if (this.from === "arrival") {
             await this.arrive();
@@ -125,6 +155,20 @@ export class JellyfishCentralScene extends Scene {
             this.followDad({ instant: true });
             camera.fadeIn(600, 0, 0, 0);
             this.controller.setEnabled(true);
+        } else if (this.from === "basement") {
+            this.placeDad(art(BASEMENT.landing.x), art(BASEMENT.landing.y), "left");
+            this.followDad({ instant: true });
+            camera.fadeIn(600, 0, 0, 0);
+            this.startBasement();
+        } else if (this.from === "portal" || this.from === "papa") {
+            this.skipToScene8();
+            if (this.from === "portal") {
+                this.placeDad(art(BASEMENT.portalLanding), art(BASEMENT.portalFloorY), "right");
+            } else {
+                this.placeDad(art(PAPA_FIGHT.start.x), art(PAPA_FIGHT.start.y), "right");
+            }
+            this.followDad({ instant: true });
+            camera.fadeIn(700, this.from === "portal" ? 200 : 0, this.from === "portal" ? 255 : 0, this.from === "portal" ? 200 : 0);
         }
     }
 
@@ -137,9 +181,11 @@ export class JellyfishCentralScene extends Scene {
         layer("cage-back", DEPTH.cageBack);
         layer("props", DEPTH.props);
         layer("walls", DEPTH.walls);
+        layer("throne-wires", DEPTH.throneWires);
         this.fire = layer("fire", DEPTH.fire);
         layer("cage-spit", DEPTH.cageSpit);
-        layer("door", DEPTH.door);
+        layer("door", DEPTH.door);                  // the shelf in the eggs-and-hats room
+        layer("shelf-items", DEPTH.shelfItems);     // the hats, bows and eggs on it
 
         // The fire flickers
         this.tweens.add({ targets: this.fire, alpha: { from: 0.85, to: 1 }, duration: 180, ease: "Sine.InOut", yoyo: true, repeat: -1 });
@@ -192,14 +238,15 @@ export class JellyfishCentralScene extends Scene {
         this.swarm.setDead(turner).setDepth(DEPTH.drones).face("left");
         this.tweens.add({ targets: turner, angle: { from: -12, to: 12 }, duration: 700, ease: "Sine.InOut", yoyo: true, repeat: -1 });
 
-        // The rest patrol back and forth
+        // The rest patrol back and forth (Scene 8: their wires are what Dad cuts)
+        this.patrols = [];
         for (const patrol of PAPA_ROOM.patrols) {
             const [drone] = this.swarm.place([{ x: art(patrol.x1), y: art(patrol.y) }]);
             drone.setDepth(DEPTH.drones).face("right");
             // Never through rock, even if the art changes: trim the patrol to where it fits
             const { x1, x2 } = this.clearPatrol(drone, art(patrol.x1), art(patrol.x2), art(patrol.y));
             drone.x = x1;
-            this.tweens.add({
+            const tween = this.tweens.add({
                 targets: drone,
                 x: x2,
                 duration: Math.max(500, (x2 - x1) / 30 * 1000),
@@ -210,6 +257,7 @@ export class JellyfishCentralScene extends Scene {
                 onYoyo: () => drone.face("left"),
                 onRepeat: () => drone.face("right"),
             });
+            this.patrols.push({ drone, tween });
         }
     }
 
@@ -284,7 +332,7 @@ export class JellyfishCentralScene extends Scene {
         }
         lighting.addLight({ ...artPoint(PAPA_ROOM.fire), radius: 560, intensity: 1, flicker: 0.12, glow: 0xff7a26, glowAlpha: 0.4 });
         lighting.addLight({ ...artPoint(ARRIVAL.portal), radius: 170, intensity: 0.8, glow: 0x5c86ff, glowAlpha: 0.5 });
-        lighting.addLight({ ...artPoint(PAPA_ROOM.greenPortal), radius: 150, intensity: 0.75, glow: 0x4dff7a, glowAlpha: 0.4 });
+        this.portalLight = lighting.addLight({ ...artPoint(PAPA_ROOM.greenPortal), radius: 150, intensity: 0.75, glow: 0x4dff7a, glowAlpha: 0.4 });
         // Firelight on Papa's face (he's on the far side of the fire's light)
         lighting.addLight({ x: this.papa.x + 30, y: this.papa.y - 110, radius: 150, intensity: 0.6 });
         // A dim glow over the paintings
@@ -333,7 +381,8 @@ export class JellyfishCentralScene extends Scene {
 
     updateFallPrompt() {
         const c = this.controller;
-        const falling = c.enabled && !c.body.onGround && c.body.vy > 250 && !c.thrusting;
+        // (Only while a hard landing can kill him: Scenes 5 and 6)
+        const falling = c.deadly && c.enabled && !c.body.onGround && c.body.vy > 250 && !c.thrusting;
         const target = falling ? 1 : 0;
         const prompt = this.fallPrompt;
         prompt.setAlpha(prompt.alpha + (target - prompt.alpha) * (falling ? 0.35 : 0.2));
@@ -489,19 +538,68 @@ export class JellyfishCentralScene extends Scene {
     }
 
     async survivedTheFall() {
-        this.stage = "survived";
         this.setTimeScale(1);
         this.hint.hide();
+        this.startBasement();
         await this.cs.play(async (cs) => {
             await cs.wait(400);
             await cs.say("dad", "Phew. That was the last of it.");
-            await cs.fadeOut(900);
         });
+    }
+
+    // Scene 7: from here the level's the basement chapter's (see jellyfishBasement.js). Papa's room
+    // moves on too, ready for Scene 8.
+    startBasement() {
+        this.stage = "basement";
+        this.controller.minX = -Infinity;
+        this.controller.deadly = false;     // from here on, falls just hurt his pride
+        this.papaFight.setUpRoom();
+        this.controller.setEnabled(true);
+    }
+
+    // Straight to Scene 8 (back out of the green portal, or a number key): Scene 7 already done
+    skipToScene8() {
+        this.startBasement();
+        this.basement.skipToOpenPortal();
+        for (const [x, y] of VISITED) this.lighting.reveal(art(x), art(y), 330);
+    }
+
+    // E at the open green portal: he walks in, and through to Jelly Mama (Scene 7.1)
+    async intoGreenPortal() {
+        if (this.leaving) return;
+        this.leaving = true;
+        this.hint.hide();
+        const dad = this.cast.dad;
+        const portal = artPoint(BASEMENT.portal);
+        await this.cs.play(async (cs) => {
+            dad.face(portal.x < dad.x ? "left" : "right");
+            await dad.walkTo(portal.x);
+            this.tweens.add({ targets: dad, alpha: 0, duration: 350 });
+            this.cameras.main.fadeOut(600, 200, 255, 200);
+            await cs.wait(700);
+        });
+        this.scene.start("JellyMamaScene");
+    }
+
+    // The end of Scene 8: on to Scene 9 (the ending), with Mum (3) or without her (2)
+    finish(ending) {
+        this.leaving = true;
+        this.ui.dialogue.hide();
+        if (this.scene.manager.keys.EndingScene) {
+            this.scene.start("EndingScene", { ending });
+            return;
+        }
+        // Scene 9 isn't in this build yet
         this.scene.start("TitleCardScene", {
-            title: "Scene 7",
-            subtitle: "The Basement: coming soon",
+            title: ending === 3 ? "Ending 3/3" : "Ending 2/3",
+            subtitle: ending === 3 ? "Dad and Mum go home (Scene 9: coming soon)" : "Dad goes home alone (Scene 9: coming soon)",
             next: "MenuScene",
         });
+    }
+
+    // Plays a sound effect if it loaded
+    playSound(key, config = {}) {
+        if (this.cache.audio.exists(key)) this.sound.play(key, config);
     }
 
     // Landed too hard: Ending 1/3
@@ -547,9 +645,16 @@ export class JellyfishCentralScene extends Scene {
             if (ground !== null) dad.y = ground;
         }
 
+        if (this.stage === "basement") {
+            this.basement.update(this.time.now);
+            this.papaFight.update(this.time.now);
+        }
+
         if (this.cameraMode === "follow") {
             const lookDown = this.lookingDown();
-            const zoom = RENDER_SCALE * (lookDown ? 0.95 : CAMERA_ZOOM);
+            // The fight with Papa: pulled back, to see the drones coming
+            const wide = ["fight", "burn"].includes(this.papaFight.stage);
+            const zoom = RENDER_SCALE * (lookDown ? 0.95 : wide ? 1 : CAMERA_ZOOM);
             camera.setZoom(camera.zoom + (zoom - camera.zoom) * 0.04);
             const offsetY = lookDown ? -120 : DAD_HEIGHT / 2;
             camera.followOffset.y += (offsetY - camera.followOffset.y) * 0.04;

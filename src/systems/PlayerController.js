@@ -10,6 +10,8 @@ import { VIEW_WIDTH } from "../view";
 // Controls: ← → or A D to walk. E / Space / Enter interacts when a prompt shows
 // (interactKeys changes which keys interact).
 // An interaction can also have a y (and yRange, default 60) for levels with more than one floor.
+// For something that moves, give target (any object with x, y) instead of x / y, plus optional
+// offsetX / offsetY from it. when: () => bool hides it while false.
 // Disabled automatically while a Cutscene plays.
 export class PlayerController {
     constructor(scene, character, { minX = 40, maxX = VIEW_WIDTH - 40, interactKeys = ["e", "space", "enter"] } = {}) {
@@ -80,14 +82,26 @@ export class PlayerController {
         this.updateInteractions();
     }
 
+    // Where an interaction is right now (it may follow a moving target)
+    static place(i) {
+        if (!i.target) return { x: i.x, y: i.y };
+        return { x: i.target.x + (i.offsetX ?? 0), y: i.target.y + (i.offsetY ?? 0) };
+    }
+
     // Shows the prompt for the nearest interaction in range
     updateInteractions() {
         const c = this.character;
         let nearest = null;
+        let nearestDistance = Infinity;
         for (const i of this.interactions) {
-            const d = Math.abs(i.x - c.x);
-            const level = i.y === undefined || Math.abs(i.y - c.y) <= (i.yRange ?? 60);
-            if (level && d <= i.range && (!nearest || d < Math.abs(nearest.x - c.x))) nearest = i;
+            if (i.when && !i.when()) continue;
+            const { x, y } = PlayerController.place(i);
+            const d = Math.abs(x - c.x);
+            const level = y === undefined || Math.abs(y - c.y) <= (i.yRange ?? 60);
+            if (level && d <= i.range && d < nearestDistance) {
+                nearest = i;
+                nearestDistance = d;
+            }
         }
         this.current = nearest;
         this.prompt.setVisible(!!nearest);
@@ -96,4 +110,4 @@ export class PlayerController {
             this.prompt.setPosition(c.x, c.headY - 10);
         }
     }
-}
+}
