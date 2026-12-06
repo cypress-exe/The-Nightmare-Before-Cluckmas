@@ -188,8 +188,8 @@ export class PortalScene extends Scene {
             ease: "Sine.InOut",
             bend: { x: dad.x, y: this.portal.beneath(dad).y + 30 },
         });
-        this.cameras.main.flash(900, 255, 255, 255);
-        // TODO: Scene 5, Jellyfish Central. Its art isn't made yet. Note for then: the jetpack is low
-        // on fuel there, so it only gives a short hop (a slightly higher jump) until Dad finds more fuel.
+        // A white-out through the portal, into Scene 5 (which fades in from white)
+        this.cameras.main.fadeOut(700, 255, 255, 255);
+        this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start("JellyfishCentralScene"));
     }
 }

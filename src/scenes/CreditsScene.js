@@ -26,11 +26,15 @@ export class CreditsScene extends Scene {
         super("CreditsScene");
     }
 
-    init() {
+    // data.ending: which ending the player reached (1 = the stupid death, 2 = without Mum,
+    // 3 = Jelly Mama), or undefined when opened from the menu. Not used yet: it's there so the
+    // endings can show something different later (e.g. a line after the credits).
+    init(data = {}) {
         setupCamera(this);
         this.cameras.main.fadeIn(1000, 0, 0, 0);
         this.finished = false;
         this.leaving = false;
+        this.ending = data.ending ?? null;
     }
 
     create() {

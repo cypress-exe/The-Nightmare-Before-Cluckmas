@@ -4,6 +4,16 @@ import { Character } from "./Character";
 const WIRE_COLOR = 0xd9482b;        // one plain color, no outline
 const DEAD_WIRE_COLOR = 0x7a6a66;
 const WIRE_WIDTH = 2;
+// Wires from Papa's head (wireFrom):
+const NODE_COLOR = 0xff7a4a;         // the glowing node on his head, and the signals
+const NODE_SPREAD = 4;               // wires leave the node spread up to this far apart (inside its glow)
+const NODE_FADE = 30;                // wires fade in over this many units from the node
+const SIGNAL_PERIOD = 2200;          // ms for a signal to run from Papa to a drone
+
+const smoothstep = (a, b, x) => {
+    const t = PhaserMath.Clamp((x - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+};
 
 // The orange jellyfish drones. Each one hangs from the sky portal on a "mind connection" wire.
 //
@@ -12,17 +22,29 @@ const WIRE_WIDTH = 2;
 //   await swarm.kill(drones[0], { onDeath: () => ... });
 //   swarm.cut(drones[1]);        // remove its wire
 //
+// Without a portal, wires come from wherever wireFrom says instead (e.g. Papa Jellyfish's head)
+// and hang between the two ends:
+//   const swarm = new DroneSwarm(this, null, { wireFrom: () => ({ x: papa.x, y: papa.headY }) });
+//   swarm.place([{ x: 300, y: 200 }]);
+//   swarm.setDead(drone);        // a dead drone that still does chores: grey, on a grey wire
+//
 // PLACEHOLDER: the wires are drawn in code (see ASSETS_TODO.md).
 export class DroneSwarm {
-    constructor(scene, portal, { height = 56 } = {}) {
+    constructor(scene, portal, { height = 56, wireFrom = null } = {}) {
         this.scene = scene;
         this.portal = portal;
+        this.wireFrom = wireFrom;
         this.height = height;
         this.drones = [];
         this.wired = new Set();
         this.dead = new Set();
+        // Things passing through the portal are masked by it; without a portal nothing is masked
+        this.mask = portal ? (object) => portal.applyMask(object) : (object) => object;
         // Wires start inside the portal: they're hidden above its line, so they seem to come out of it
-        this.wires = portal.applyMask(scene.add.graphics());
+        this.wires = this.mask(scene.add.graphics());
+        // With wireFrom (Papa's head), a glowing node where the wires come out, and signals running
+        // down the wires (on top of the wires)
+        this.glow = wireFrom ? scene.add.graphics() : null;
 
         scene.events.on("update", this.drawWires, this);
         scene.events.once("shutdown", () => scene.events.off("update", this.drawWires, this));
@@ -51,9 +73,16 @@ export class DroneSwarm {
 
     spawn(x, y) {
         const drone = new Character(this.scene, "drone", x, y, { height: this.height }).setFloating(true);
-        this.portal.applyMask(drone);
+        this.mask(drone);
         this.drones.push(drone);
         this.wired.add(drone);
+        return drone;
+    }
+
+    // Already dead (grey, on a grey wire), but still hanging around, e.g. turning a spit
+    setDead(drone) {
+        drone.rig.list.forEach((p) => p.clearTint().setTint(0x6a6470));
+        this.dead.add(drone);
         return drone;
     }
 
@@ -103,8 +132,8 @@ export class DroneSwarm {
         spirit.destroy();
 
         // ...and the spark runs up the wire into the portal
-        const spark = this.portal.applyMask(scene.add.circle(end.x, end.y, 4, 0xffffff).setBlendMode(BlendModes.ADD));
-        const halo = this.portal.applyMask(scene.add.circle(end.x, end.y, 10, 0xbfe9ff, 0.45).setBlendMode(BlendModes.ADD));
+        const spark = this.mask(scene.add.circle(end.x, end.y, 4, 0xffffff).setBlendMode(BlendModes.ADD));
+        const halo = this.mask(scene.add.circle(end.x, end.y, 10, 0xbfe9ff, 0.45).setBlendMode(BlendModes.ADD));
         const progress = { t: 1 };
         await tween(scene, {
             targets: progress,
@@ -119,7 +148,7 @@ export class DroneSwarm {
         });
         spark.destroy();
         halo.destroy();
-        this.portal.pulse();
+        this.portal?.pulse();
     }
 
     // Where a drone's wire attaches: the top of its dome, wherever the drone is right now
@@ -132,16 +161,26 @@ export class DroneSwarm {
     // Where a drone's wire comes out of: a point inside the portal (hidden by its mask), spread
     // across the opening towards the drone's side. The wire comes into view at the portal's middle line.
     wireStart(end) {
+        if (this.wireFrom) {
+            // Spread a little across the top of the dome, towards the drone's side, dipping at the
+            // sides like the dome does
+            const node = this.wireFrom(end);
+            const dx = PhaserMath.Clamp((end.x - node.x) * 0.05, -NODE_SPREAD, NODE_SPREAD);
+            return { x: node.x + dx, y: node.y + Math.abs(dx) * 0.4 };
+        }
         const reach = this.portal.radii.x * 0.6;
         const offset = PhaserMath.Clamp((end.x - this.portal.x) * 0.45, -reach, reach);
         return { x: this.portal.x + offset, y: this.portal.y - 16 };
     }
 
     // A point along a drone's wire: t = 0 inside the portal, 1 at the drone. The wire drops straight
-    // down out of the portal, then curves over to the drone.
+    // down out of the portal, then curves over to the drone. From Papa's head, it rises up out of
+    // the top of his head like a tendril, then arcs over to the drone.
     wirePoint(drone, t, end = this.wireEnd(drone)) {
         const start = this.wireStart(end);
-        const control = { x: start.x, y: Math.max(start.y + 40, (start.y + end.y) / 2 + 26) };
+        const control = this.wireFrom
+            ? { x: start.x + (end.x - start.x) * 0.3, y: Math.min(start.y, end.y) - 45 }
+            : { x: start.x, y: Math.max(start.y + 40, (start.y + end.y) / 2 + 26) };
         const u = 1 - t;
         return {
             x: u * u * start.x + 2 * u * t * control.x + t * t * end.x,
@@ -151,7 +190,8 @@ export class DroneSwarm {
 
     drawWires(time) {
         const g = this.wires.clear();
-        const SEGMENTS = 24;
+        // Papa's wires are long and fade in over a short stretch, so they need finer segments
+        const SEGMENTS = this.wireFrom ? 72 : 24;
         for (const drone of this.wired) {
             if (!drone.visible) continue;
             const end = this.wireEnd(drone);
@@ -175,9 +215,58 @@ export class DroneSwarm {
                     y: p.y + ((next.x - prev.x) / length) * offset,
                 });
             }
-            g.lineStyle(WIRE_WIDTH, alive ? WIRE_COLOR : DEAD_WIRE_COLOR, alive ? 0.8 + Math.random() * 0.2 : 0.8);
-            g.strokePoints(points);
+            const color = alive ? WIRE_COLOR : DEAD_WIRE_COLOR;
+            if (!this.wireFrom) {
+                g.lineStyle(WIRE_WIDTH, color, alive ? 0.8 + Math.random() * 0.2 : 0.8);
+                g.strokePoints(points);
+                continue;
+            }
+            // From Papa's head: thin and faint at his end, fading in over the first stretch, so the
+            // wire seems to grow out of the glowing node instead of stopping dead on his dome
+            // (fades by distance along the wire, so long and short wires fade the same)
+            let along = 0;
+            for (let i = 0; i < SEGMENTS; i++) {
+                const a = points[i];
+                const b = points[i + 1];
+                const length = Math.hypot(b.x - a.x, b.y - a.y);
+                const fade = smoothstep(0, NODE_FADE, along + length / 2);
+                along += length;
+                g.lineStyle(WIRE_WIDTH * (0.4 + 0.6 * fade), color, 0.9 * fade);
+                g.lineBetween(a.x, a.y, b.x, b.y);
+            }
         }
+        if (this.glow) this.drawNode(time);
+    }
+
+    // The glowing node on Papa's head, and signals pulsing out along the live wires to the drones
+    drawNode(time) {
+        const g = this.glow.clear();
+        const node = this.wireFrom({ x: 0, y: 0 });
+        const pulse = 0.8 + 0.2 * Math.sin(time / 300);
+        // Soft glow in the wires' colour: stacked circles, faint and wide to small and strong
+        for (let r = 13; r >= 3; r -= 2) {
+            g.fillStyle(NODE_COLOR, 0.1 * pulse);
+            g.fillCircle(node.x, node.y, r * (0.92 + 0.08 * pulse));
+        }
+
+        // One signal per live wire, running from Papa to the drone every couple of seconds
+        for (const drone of this.wired) {
+            if (!drone.visible || this.dead.has(drone)) continue;
+            const t = ((time / SIGNAL_PERIOD + drone.float_phase / (Math.PI * 2)) % 1 + 1) % 1;
+            if (t < 0.08) continue;   // still inside the node's glow
+            const p = this.wirePoint(drone, t);
+            const fadeOut = Math.min(1, (1 - t) * 6);   // dims as it reaches the drone
+            g.fillStyle(NODE_COLOR, 0.35 * fadeOut);
+            g.fillCircle(p.x, p.y, 4);
+            g.fillStyle(0xffe2c4, 0.6 * fadeOut);
+            g.fillCircle(p.x, p.y, 1.6);
+        }
+    }
+
+    setDepth(depth) {
+        this.wires.setDepth(depth);
+        this.glow?.setDepth(depth + 0.1);
+        return this;
     }
 }
 

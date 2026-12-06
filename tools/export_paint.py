@@ -464,6 +464,10 @@ def write_solid_mask(walls, solid, path):
     padded.paste(mask, (0, 0))
     # BOX averages each cell: more than half wall -> solid
     small = padded.resize((cols, rows), Image.BOX).point(lambda v: 255 if v > 127 else 0)
+    # Drop little bits of wall colour that aren't walls (e.g. the throne's outline), so they don't
+    # block light or trip Dad up
+    as_rgba = Image.merge("RGBA", (small, small, small, small))
+    small = drop_specks(as_rgba, max_pixels=solid.get("min_cells", 60)).getchannel("A")
     small.save(path, optimize=True)
 
 

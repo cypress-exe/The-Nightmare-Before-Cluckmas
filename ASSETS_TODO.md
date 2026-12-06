@@ -48,14 +48,29 @@ and need final assets. Update it as placeholders are added or replaced.
 | Jetpack flames | `systems/Jetpack.js` (`ignite`) | Flames layer flickering (scale and fade) | Optional: flame animation |
 | Mum's loud cluck | `PortalScene.js` | Dialogue line plus a camera shake | Cluck/screech sound |
 
-## Scene 5: Jellyfish Central (not built)
+## Scenes 5 and 6: Jellyfish Central
 
-Not built yet: Scene 4 ends with a white flash as Dad goes through the portal.
+The level art loads as half-size tiles (`scenes/jellyfish-central/tiles/`, made by
+`tools/export_paint.py`). Re-export after editing `Jellyfish_Central.paint`, because collision and
+light-blocking come from the walls layer (`solid.png`).
 
-Art now exported (not used yet): the level (`scenes/jellyfish-central`, 7130x4417, layers:
-background, blue-portal, cage-back, props, walls, fire, cage-spit, door), plus the pan
-(`items/pan`), egg yolk (`items/egg-yolk`) and dead Dad (`characters/dead-dad`). The level is
-wider than some GPUs' largest texture (often 4096px), so it'll need splitting or scaling to load.
+| What | Where | Placeholder right now | Needs |
+|---|---|---|---|
+| Darkness and light | `systems/Lighting.js` | Light and shadow worked out in code from the walls; torches, fire and portals get a coloured glow drawn in code | Optional: light/glow art |
+| Warm chains and golden feathers | `JellyfishCentralScene.js` (`buildHallwayClues`) | Grey ellipse links with an orange glow, gold ellipses for feathers | Chains and feather art |
+| Jetpack fuel meter | `systems/FuelMeter.js` | Bar drawn in code beside Dad | Optional: fuel gauge art |
+| Experiment numbers on the paintings | `JellyfishCentralScene.js` (`buildLevel`) | Gold text under each painting | Optional: plaques drawn into the art |
+| Dad roasting on the spit | `JellyfishCentralScene.js` (`buildPapaRoom`) | Dead-dad art, flipped back and forth to look like it's turning | Optional: roasting/turning art |
+| Dead drone turning the spit | `JellyfishCentralScene.js`, `drones.js` (`setDead`) | Drone art tinted grey, rocking | Dead drone art, cranking pose |
+| Wires from Papa's head to the drones | `systems/drones.js` (`wireFrom`) | Same code-drawn wires as Scene 2 | Wire art |
+| Papa sitting on his throne | `JellyfishCentralScene.js` | Papa art placed in front of the throne, bobbing | Optional: sitting pose |
+| Mum and Jane in the cage | `JellyfishCentralScene.js` | Standing art between the cage's back and front layers | Optional: sad/caged poses |
+| Dad falling and braking | `PlatformerController.js` | Standing pose; jetpack flames on while braking | Optional: falling/flailing pose |
+| Splat (stupid death) | `JellyfishCentralScene.js` (`die`) | Dad squashed flat, a red flash and a shake | Splat art and sound |
+| HOLD SPACE prompt | `JellyfishCentralScene.js` (`buildFallPrompt`) | Pulsing text up top while Dad falls without the jetpack | Optional |
+| Scene 7 | after the shaft drop | "Scene 7: coming soon" card | The scene |
+
+Exported but not used yet: the pan (`items/pan`) and egg yolk (`items/egg-yolk`).
 
 ## The Lair (not built)
 

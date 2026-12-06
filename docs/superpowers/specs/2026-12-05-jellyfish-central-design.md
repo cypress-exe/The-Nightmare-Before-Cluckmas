@@ -11,7 +11,7 @@ fire, portals), and walls block light, so it's "light around Dad, dark around co
 ## Story flow
 
 1. **Arrival (Scene 5).** Scene 4's white flash fades into Dad tumbling out of the blue portal at the
-   top right. Dad: "Looks like I only have enough for one more burst." The fuel meter shows a low maximum.
+   top right. Dad: "It looks like I only have enough fuel for one more burst." The fuel meter shows a low maximum.
 2. **Torch hallway.** The player walks Dad left. He inspects warm chains and golden feathers (drawn in
    code, placeholders), which triggers the script's two lines.
 3. **The peek (Scene 6).** At the end of the hallway floor, a cutscene starts: Dad peers down, and the
