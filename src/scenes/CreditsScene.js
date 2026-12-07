@@ -21,7 +21,7 @@ const CAST = [
 
 const CREATORS = [
     {
-        name: "Aiden Griebel",
+        name: "Thomas Crutcher",
         role: "DevOps · Music",
         about: "Orchestrated game deployment on GoDaddy domain and DigitalOcean server. Also programmed final polish and sound integrations.",
     },
@@ -213,8 +213,8 @@ export class CreditsScene extends Scene {
         }
         column.slow.push([top, column.y]);    // rolls slower while this is on screen
         column.y += 30;
-        this.heading(column, "From");
-        this.line(column, "The University of Nebraska at Kearney", textStyle(28), 80);
+        // this.heading(column, "From");
+        // this.line(column, "The University of Nebraska at Kearney", textStyle(28), 80);
         this.heading(column, "Music");
         this.line(column, "Pixabay  ·  YouTube  ·  SONNISS", textStyle(28), 8);
         this.line(column, "All royalty free", textStyle(18, { color: COLORS.mist }), 120);
