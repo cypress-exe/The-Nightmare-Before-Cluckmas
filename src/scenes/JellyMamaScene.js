@@ -1,6 +1,5 @@
 import { Scene } from "phaser";
 import { VIEW_WIDTH, VIEW_HEIGHT, setupCamera } from "../view";
-import { COLORS, textStyle, titleStyle } from "../fonts";
 import { openUI } from "./UIScene";
 import { addBackdrop, artRect } from "../systems/backdrop";
 import { Character } from "../systems/Character";
@@ -9,6 +8,8 @@ import { PlayerController } from "../systems/PlayerController";
 import { Hint } from "../systems/hint";
 import { Jetpack } from "../systems/Jetpack";
 import { JellyComputer } from "../systems/JellyComputer";
+import { playMusic, volumeOf } from "../systems/audio";
+import { playMiniGame } from "../systems/MiniGame";
 
 // The green portal in the lair art's pixels (from public/assets/scenes/the-lair/layers.json)
 const PORTAL_ART = { x: 65, y: 224, width: 203, height: 322 };
@@ -38,6 +39,8 @@ export class JellyMamaScene extends Scene {
     }
 
     async create() {
+        // The same music as Jellyfish Central, carrying on through the portal and back
+        playMusic(this, "jellyfish-central", { fadeIn: 2000 });
         this.add.rectangle(0, 0, VIEW_WIDTH, VIEW_HEIGHT, CAVE_COLOR).setOrigin(0);
         const cave = addBackdrop(this, "lair-background");
         addBackdrop(this, "lair-walls");
@@ -183,7 +186,7 @@ export class JellyMamaScene extends Scene {
         cs.resetCamera({ duration: 700 });
         await this.lowerPortal();
         const play = await cs.choose("dad", ["Play the mini-game", "Not now"]);
-        if (play === 0) await this.miniGameCard();
+        if (play === 0) await this.miniGame();
         dad.face("left");
     }
 
@@ -263,30 +266,15 @@ export class JellyMamaScene extends Scene {
         this.pulsePortal();
     }
 
-    // PLACEHOLDER: Jelly Mama's mini-game isn't designed yet (see ASSETS_TODO.md)
-    async miniGameCard() {
-        const shade = this.add.rectangle(0, 0, VIEW_WIDTH, VIEW_HEIGHT, 0x07060b).setOrigin(0).setDepth(200).setAlpha(0);
-        const title = this.add.text(VIEW_WIDTH / 2, VIEW_HEIGHT / 2 - 14, "Jelly Mama's Mini-game", titleStyle(52, { color: COLORS.gold }))
-            .setOrigin(0.5, 1).setDepth(201).setAlpha(0);
-        const subtitle = this.add.text(VIEW_WIDTH / 2, VIEW_HEIGHT / 2 + 8, "Coming soon", textStyle(22, { color: COLORS.mist }))
-            .setOrigin(0.5, 0).setDepth(201).setAlpha(0);
-        const card = [shade, title, subtitle];
-        await this.tween({ targets: card, alpha: 1, duration: 500 });
-        await new Promise((resolve) => {
-            const done = () => {
-                this.input.off("pointerdown", done);
-                this.input.keyboard.off("keydown-SPACE", done);
-                this.input.keyboard.off("keydown-ENTER", done);
-                timer.remove();
-                resolve();
-            };
-            const timer = this.time.delayedCall(3500, done);
-            this.input.once("pointerdown", done);
-            this.input.keyboard.once("keydown-SPACE", done);
-            this.input.keyboard.once("keydown-ENTER", done);
-        });
-        await this.tween({ targets: card, alpha: 0, duration: 500 });
-        card.forEach((o) => o.destroy());
+    // Jelly Mama's mini-game (systems/MiniGame.js), with its own song over it. Her hum fades out
+    // while it's on, and the Jellyfish Central music comes back after.
+    async miniGame() {
+        const hum = this.cast.mama.hum;
+        if (hum) this.tweens.add({ targets: hum, volume: 0, duration: 600 });
+        playMusic(this, "minigame-music", { fadeIn: 1500 });
+        await playMiniGame(this);
+        playMusic(this, "jellyfish-central", { fadeIn: 2000 });
+        if (hum) this.tweens.add({ targets: hum, volume: volumeOf("mama-hum"), duration: 1500 });
     }
 
     // A few clumps of purple dust

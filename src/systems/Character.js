@@ -1,6 +1,7 @@
 import { GameObjects, Math as PhaserMath } from "phaser";
 import { LEG_PARTS } from "../characters";
 import { HEX } from "../fonts";
+import { playSound } from "./audio";
 
 // A character built from its exported body parts (see public/assets/characters/<key>/parts.json).
 //
@@ -170,8 +171,8 @@ export class Character extends GameObjects.Container {
 
                     const options = walk_sounds.filter((k) => k !== lastSound);
                     lastSound = options[Math.floor(Math.random() * options.length)];
-                    this.scene.sound.play(lastSound, {
-                        volume: 0.4 + Math.random() * 0.1,
+                    playSound(this.scene, lastSound, {
+                        volume: 0.9 + Math.random() * 0.2,
                         detune: Math.random() * 300 - 150,
                     });
                 },

@@ -6,6 +6,7 @@ import { Character } from "../systems/Character";
 import { Cutscene } from "../systems/Cutscene";
 import { PlayerController } from "../systems/PlayerController";
 import { Hint } from "../systems/hint";
+import { playMusic, playSound } from "../systems/audio";
 
 // Positions in view pixels (960x540), measured from the inside-house art
 const FLOOR_Y = 448;    // feet level on the brick floor
@@ -25,7 +26,7 @@ export class InsideHouseScene extends Scene {
 
     async create() {
         //Start playing the 'town-and-title' music for this section of the game.
-        this.sound.play("town-and-title", { loop: true, volume: 0.25 });
+        playMusic(this, "town-and-title");
 
         addBackdrop(this, "inside-house");
 
@@ -134,14 +135,14 @@ export class InsideHouseScene extends Scene {
             onComplete: () => heart.destroy(),
         });
         // Playing a cute kiss sound.
-        this.sound.play("short-kiss", { volume: 0.5 });
+        playSound(this, "short-kiss");
         // Resolves once the kiss lands; the heart keeps floating while the next line starts
         return new Promise((resolve) => this.time.delayedCall(450, resolve));
     }
 
     async goOutside(controller, cs) {
         if (this.leaving) return;
-        this.sound.play("door-open");
+        playSound(this, "door-open");
         this.leaving = true;
         controller.setEnabled(false);
         this.hint.hide();

@@ -11,6 +11,7 @@ import { Lighting } from "../systems/Lighting";
 import { FuelMeter } from "../systems/FuelMeter";
 import { PlatformerController } from "../systems/PlatformerController";
 import { loadTiledScene, addTiledLayer, tiledSceneGrid, tiledSceneSize } from "../systems/BigImage";
+import { currentMusic, playMusic, playSound, stopMusic, PointLoop } from "../systems/audio";
 import {
     LEVEL_SCALE, art, artPoint, CAMERA_ZOOM, DAD_HEIGHT, FULL_FUEL, LOW_FUEL, SIGHT_RADIUS,
     ARRIVAL, HALLWAY, PAPA_ROOM, PAINTINGS, BASEMENT, PAPA_FIGHT,
@@ -30,14 +31,6 @@ const DEPTH = {
     background: 0, bluePortal: 1, cageBack: 2, captives: 3, props: 4, labels: 4.5, walls: 5,
     portalCover: 5.1, throneWires: 5.5, papa: 6, fire: 7, roast: 8, cageSpit: 9, door: 10, shelfItems: 10.1,
     wires: 11, drones: 12, floorThings: 19, dad: 20, darkness: 40, meter: 45,
-};
-
-// Sound effects (keys -> files in public/assets/sounds/sfx)
-const SOUNDS = {
-    "egg-frying": "egg_frying.mp3",
-    "powering-down": "device_powering_down.mp3",
-    "mama-beep": "mama_beep_happy.mp3",
-    "fire": "campfire_crackling.mp3",
 };
 
 // Places Dad has been by Scene 8: coming back from Jelly Mama, they're clear of fog again (art px)
@@ -87,13 +80,16 @@ export class JellyfishCentralScene extends Scene {
         this.load.image("dead-dad", "characters/dead-dad/dead-dad.png");
         this.load.image("joe-whole", "characters/joe/joe.png");
         this.load.image("egg-yolk", "items/egg-yolk/egg-yolk.png");
-        for (const [key, file] of Object.entries(SOUNDS)) this.load.audio(key, `sounds/sfx/${file}`);
     }
 
     async create() {
-        //Start playing the 'jellyfish-central' music for this section of the game.
-        this.sound.play("jellyfish-central", { loop: true, volume: 0.25 });
-        this.sound.play("portal-enter-exit", { volume: 1 });
+        // The music for this section of the game (it carries on through Jelly Mama's lair and back).
+        // Starting Scene 8 without it already going (a number-key jump), it stays quiet until Papa's
+        // room comes into view, then fades in under the reveal (see PapaFight.reveal).
+        const scene8 = this.from === "portal" || this.from === "papa";
+        if (!scene8) playMusic(this, "jellyfish-central", { fadeIn: 2000 });
+        else if (currentMusic()?.key !== "jellyfish-central") stopMusic();
+        playSound(this, "portal-enter-exit");
         
         const { width, height } = tiledSceneSize(this, KEY, LEVEL_SCALE);
         this.levelSize = { width, height };
@@ -119,6 +115,8 @@ export class JellyfishCentralScene extends Scene {
         this.meter = new FuelMeter(this, dad, () => this.controller.body.fuel / FULL_FUEL, { depth: DEPTH.meter }).show();
 
         this.buildLights(dad);
+        // The torches crackle as he walks the hallway under them
+        this.torchSound = new PointLoop(this, "torch-crackle", HALLWAY.torches.map(artPoint), { radius: 240 });
 
         const camera = this.cameras.main;
         camera.setBounds(0, 0, width, height).setZoom(RENDER_SCALE * CAMERA_ZOOM);
@@ -601,9 +599,9 @@ export class JellyfishCentralScene extends Scene {
         });
     }
 
-    // Plays a sound effect if it loaded
+    // Plays a sound effect at its mix volume (config.volume scales it), if it loaded
     playSound(key, config = {}) {
-        if (this.cache.audio.exists(key)) this.sound.play(key, config);
+        playSound(this, key, config);
     }
 
     // Landed too hard: Ending 1/3
@@ -623,6 +621,7 @@ export class JellyfishCentralScene extends Scene {
         this.tweens.add({ targets: dad.rig, scaleY: 0.35, scaleX: 1.35, duration: 120, ease: "Quad.Out" });
         await this.cs.wait(1600);
         camera.fadeOut(900, 0, 0, 0);
+        stopMusic({ scene: this, fade: 900 });
         await new Promise((resolve) => camera.once("camerafadeoutcomplete", resolve));
         this.ui.dialogue.hide();
         this.scene.start("TitleCardScene", {
@@ -640,6 +639,7 @@ export class JellyfishCentralScene extends Scene {
     update() {
         if (!this.cs || this.leaving) return;
         const dad = this.cast.dad;
+        this.torchSound.update(dad.x, dad.y - DAD_HEIGHT * 0.6);
         const c = this.controller;
         const camera = this.cameras.main;
 

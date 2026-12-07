@@ -1,6 +1,7 @@
 import { Scene, Textures } from "phaser";
 import { COLORS, HEX, textStyle, titleStyle } from "../fonts";
 import { VIEW_WIDTH, VIEW_HEIGHT, setupCamera } from "../view";
+import { stopMusic } from "../systems/audio";
 
 export class MenuScene extends Scene {
     constructor() {
@@ -13,6 +14,8 @@ export class MenuScene extends Scene {
     }
 
     create() {
+        // Whatever was playing when the last run ended (e.g. Jellyfish Central's music after dying)
+        stopMusic();
         const width = VIEW_WIDTH, height = VIEW_HEIGHT;
         const center_y = height / 2 - 20;
 
