@@ -16,10 +16,10 @@ const PHOTO_FRAME = { x: (SPOTS.jane + SPOTS.joe) / 2, y: GROUND_Y - 70 };
 const PHOTO_ZOOM = 1.35;
 const LANDING_X = 330;      // where Dad lands after flying down out of the portal
 
-// Scene 9: the ending. Back outside the house as the sun sets on Christmas Eve: Dad (and Mum, in
+// Scene 9: the ending. Back outside the house as the sun sets on Cluckmas Eve: Dad (and Mum, in
 // Ending 3) come down out of the portal, which closes behind them, and go to the tree, standing in
 // their spots from last night's photo. They look at each other (or Dad, alone in Ending 2, looks at
-// where his family stood) as night falls. "Christmas Day": the same spot in the morning, still there,
+// where his family stood) as night falls. "Cluckmas Day": the same spot in the morning, still there,
 // still sad. Then the credits.
 //
 //   this.scene.start("EndingScene", { ending: 3 });   // 3: Dad and Mum, 2: Dad alone
@@ -100,8 +100,8 @@ export class EndingScene extends Scene {
         await cs.wait(600);
         await cs.fadeOut(1500);
 
-        // "Christmas Day"
-        await this.titleCard("Christmas Day");
+        // "Cluckmas Day"
+        await this.titleCard("Cluckmas Day");
 
         // Hard cut: morning, the same spot, still there, still sad
         this.sunset.setVisible(false);
